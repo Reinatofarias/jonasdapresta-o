@@ -150,25 +150,6 @@
     background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2)}
   .tag b{color:var(--amarelo);font-weight:800}
 
-  /* projetos */
-  .projetos{display:grid;grid-template-columns:repeat(2,1fr);gap:16px;margin-top:26px}
-  .proj{
-    position:relative;padding:22px 22px 22px 22px;border-radius:18px;
-    background:var(--branco);color:#0b1033;
-    box-shadow:0 14px 30px -14px rgba(0,0,40,.7);
-    border-top:5px solid var(--azul-eletrico);
-  }
-  .proj:nth-child(3n+2){border-top-color:var(--ciano)}
-  .proj:nth-child(3n){border-top-color:var(--amarelo)}
-  .proj .num{display:inline-block;font-size:11.5px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;
-    color:var(--azul-profundo);background:#e8ecff;padding:5px 9px;border-radius:7px}
-  .proj h3{margin-top:12px;font-size:19px;line-height:1.25;font-weight:800;color:var(--azul-profundo);letter-spacing:-.01em}
-  .proj p{margin-top:6px;font-size:14.5px;line-height:1.5;color:#2c3358}
-  .proj .ico{position:absolute;top:18px;right:18px;font-size:24px;line-height:1}
-  .ver-mais{display:flex;justify-content:center;margin-top:22px}
-  .ver-mais a{font-weight:800;font-size:15px;text-decoration:none;border-bottom:2px solid var(--amarelo);padding-bottom:2px}
-  .ver-mais a:hover{color:var(--amarelo)}
-
   /* redes */
   .redes{text-align:center}
   .redes .lead{margin-left:auto;margin-right:auto}
@@ -212,7 +193,6 @@
     .card{border-radius:16px}
     .secao{margin-top:56px;padding:0 14px}
     .quem{grid-template-columns:1fr;padding:26px 22px;border-radius:22px;gap:20px}
-    .projetos{grid-template-columns:1fr}
     .botoes{grid-template-columns:1fr}
     .flutuante span{display:none}
     .flutuante{padding:14px}
@@ -251,7 +231,7 @@
     <a class="card reveal" href="https://chat.whatsapp.com/GK2IA3czwMJ5vyIa5EkvZs" target="_blank" rel="noopener" data-track="grupo_jonas_pelos_pets">
       <img src="img/jonas-pelos-pets.webp" width="1600" height="900" alt="Jonas pelos Pets: um grupo feito para quem acredita na causa animal. Faça parte do grupo no WhatsApp" decoding="async">
     </a>
-    <a class="card reveal" href="#trabalho" data-track="central_do_mandato">
+    <a class="card reveal" href="https://beacons.ai/jonasdaprestacao" target="_blank" rel="noopener" data-track="central_do_mandato">
       <img src="img/central-do-mandato.webp" width="1600" height="900" alt="Central do Mandato: tudo sobre o nosso mandato em um só lugar. Toque para acessar" decoding="async">
     </a>
   </nav>
@@ -271,64 +251,6 @@
         <span class="tag">📲 Transparência</span>
         <span class="tag">🦐 Turismo e gastronomia</span>
       </div>
-    </div>
-  </section>
-
-  <!-- NOSSO TRABALHO -->
-  <section class="secao" id="trabalho" aria-labelledby="t-trab">
-    <span class="eyebrow">Prestação de contas</span>
-    <h2 class="titulo" id="t-trab">Nosso <em>trabalho</em></h2>
-    <p class="lead">Projetos e requerimentos de autoria do vereador na Câmara Municipal do Paulista.</p>
-
-    <div class="projetos">
-      <article class="proj reveal">
-        <span class="ico" aria-hidden="true">🐾</span>
-        <span class="num">Requerimento 254/2026</span>
-        <h3>Primeiro Hospital Veterinário Público de Paulista</h3>
-        <p>Atendimento veterinário gratuito, vacinação, castração e combate ao abandono de animais.</p>
-      </article>
-      <article class="proj reveal">
-        <span class="ico" aria-hidden="true">🐾</span>
-        <span class="num">Projeto de Lei 050/2026</span>
-        <h3>Cemitério Pet</h3>
-        <p>Um espaço público e digno para a despedida dos animais domésticos, com destino ambientalmente correto.</p>
-      </article>
-      <article class="proj reveal">
-        <span class="ico" aria-hidden="true">📲</span>
-        <span class="num">Projeto de Lei 61/2025</span>
-        <h3>Transparência nas filas da saúde</h3>
-        <p>Listas de espera por exames, especialistas e cirurgias divulgadas no site oficial e nas unidades de saúde.</p>
-      </article>
-      <article class="proj reveal">
-        <span class="ico" aria-hidden="true">🏥</span>
-        <span class="num">Requerimento 593/2025</span>
-        <h3>Policlínica na Região das Praias</h3>
-        <p>Mais especialidades médicas perto de quem mora no litoral de Paulista.</p>
-      </article>
-      <article class="proj reveal">
-        <span class="ico" aria-hidden="true">🦐</span>
-        <span class="num">Projeto de Lei 317/2025</span>
-        <h3>Rota Gastronômica do Litoral</h3>
-        <p>Do Janga a Maria Farinha: incentivo ao turismo e valorização da gastronomia local.</p>
-      </article>
-      <article class="proj reveal">
-        <span class="ico" aria-hidden="true">🛍️</span>
-        <span class="num">Projeto de Lei 298/2025</span>
-        <h3>Primeiro Negócio</h3>
-        <p>Capacitação e mentoria para jovens empreendedores, em parceria com universidades e o SEBRAE.</p>
-      </article>
-      <article class="proj reveal">
-        <span class="ico" aria-hidden="true">📍</span>
-        <span class="num">Projeto de Lei 297/2025</span>
-        <h3>Programa Compra Local</h3>
-        <p>Estímulo para que grandes empreendimentos contratem empresas e fornecedores de Paulista.</p>
-      </article>
-      <article class="proj reveal">
-        <span class="ico" aria-hidden="true">💬</span>
-        <span class="num">Sua voz no mandato</span>
-        <h3>Tem uma demanda no seu bairro?</h3>
-        <p>Mande para o gabinete pelo WhatsApp. A gente escuta, encaminha e dá retorno.</p>
-      </article>
     </div>
   </section>
 

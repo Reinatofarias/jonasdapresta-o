@@ -13,7 +13,7 @@
 |---|---|
 | #TimeDoJonas | Grupo WhatsApp HDXFth7rSMkAzwyWNFKaba |
 | Jonas pelos Pets | Grupo WhatsApp GK2IA3czwMJ5vyIa5EkvZs |
-| Central do Mandato | Rola até a seção "Nosso trabalho" na própria página |
+| Central do Mandato | beacons.ai/jonasdaprestacao (projetos e prestação de contas) |
 | Fale com o gabinete | wa.me/5581995013954 (mensagem pronta) |
 | Instagram / TikTok | @jonasdaprestacao |
 
