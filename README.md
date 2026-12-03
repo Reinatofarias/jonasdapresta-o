@@ -5,7 +5,8 @@
 ## Estrutura
 - `index.html`: a página inteira (HTML + CSS + JS)
 - `img/logo.webp`: logo oficial com fundo transparente (extraída da arte original)
-- `img/`: topo desktop (2246×1226), topo mobile (800×1326), capas 16:9 (1600×900) e `og.jpg` (prévia ao compartilhar)
+- `img/hero/`: topo em camadas (Jonas recortado + fotos), versões desktop e mobile, para a animação de entrada e o parallax
+- `img/`: capas 16:9 (1600×900), `jonas-avatar.webp` e `og.jpg` (prévia ao compartilhar)
 - `fonts/`: Anton (títulos) e Plus Jakarta Sans (texto), servidas pelo próprio site
 - `vercel.json`: cache longo para imagens/fontes e cabeçalhos de segurança
 
@@ -17,6 +18,9 @@
 | Central do Mandato | beacons.ai/jonasdaprestacao (projetos e prestação de contas) |
 | Fale com o gabinete | wa.me/5581995013954 (mensagem pronta) |
 | Instagram / TikTok | @jonasdaprestacao |
+
+## Animações
+Entrada do topo (portal → Jonas sobe → fotos), parallax no scroll, revelação dos blocos, faixa em movimento, inclinação 3D nos cards (só com mouse) e barra de leitura. Tudo em CSS/JS puro, sem bibliotecas. Quem usa "reduzir movimento" no celular vê a página estática.
 
 ## Trocar uma capa
 Exporte em 1920×1080 ou 1600×900 (16:9), salve em `img/` com o mesmo nome e faça commit.

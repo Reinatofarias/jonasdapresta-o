@@ -4,10 +4,9 @@
 <meta charset="UTF-8">
 <script>document.documentElement.className+=' js'</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Vereador Jonas da Prestação | Central do Mandato · Paulista/PE</title>
-<meta name="description" content="Central do mandato do Vereador Jonas da Prestação em Paulista/PE. Entre nos grupos do WhatsApp, conheça os projetos e fale direto com o gabinete.">
+<title>Vereador Jonas da Prestação | Links úteis · Paulista/PE</title>
+<meta name="description" content="Links úteis do Vereador Jonas da Prestação em Paulista/PE. Entre nos grupos do WhatsApp, acesse a Central do Mandato e fale direto com o gabinete.">
 <meta name="theme-color" content="#0909F8">
-<link rel="canonical" href="/">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -15,8 +14,8 @@
 <meta property="og:type" content="website">
 <meta property="og:locale" content="pt_BR">
 <meta property="og:site_name" content="Vereador Jonas da Prestação">
-<meta property="og:title" content="Central do Mandato | Vereador Jonas da Prestação">
-<meta property="og:description" content="Tudo sobre o nosso mandato, em um só lugar. Grupos, projetos e contato com o gabinete.">
+<meta property="og:title" content="Vereador Jonas da Prestação | Links úteis">
+<meta property="og:description" content="Grupos, Central do Mandato e contato direto com o gabinete.">
 <meta property="og:image" content="img/og.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="675">
@@ -24,8 +23,8 @@
 
 <link rel="preload" href="fonts/anton.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/jakarta.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" as="image" href="img/topo-mobile.webp" media="(max-width: 767px)">
-<link rel="preload" as="image" href="img/topo-desktop.webp" media="(min-width: 768px)">
+<link rel="preload" as="image" href="img/hero/mob-jonas.webp" media="(max-width: 767px)">
+<link rel="preload" as="image" href="img/hero/desk-jonas.webp" media="(min-width: 768px)">
 
 <script type="application/ld+json">
 {
@@ -33,12 +32,10 @@
   "@type": "Person",
   "name": "Jonas da Prestação",
   "jobTitle": "Vereador",
+  "description": "Vereador do Paulista-PE. Pai, contador e advogado.",
   "worksFor": { "@type": "GovernmentOrganization", "name": "Câmara Municipal do Paulista" },
   "address": { "@type": "PostalAddress", "addressLocality": "Paulista", "addressRegion": "PE", "addressCountry": "BR" },
-  "sameAs": [
-    "https://instagram.com/jonasdaprestacao",
-    "https://tiktok.com/@Jonasdaprestacao"
-  ]
+  "sameAs": ["https://instagram.com/jonasdaprestacao", "https://tiktok.com/@Jonasdaprestacao", "https://beacons.ai/jonasdaprestacao"]
 }
 </script>
 
@@ -54,14 +51,17 @@
     --amarelo:#FFF200;
     --branco:#FFFFFF;
     --preto:#000000;
-    /* apoio (vermelho dos botões "Faça parte" das capas) */
-    --vermelho:#F0170C;
+    /* apoio */
+    --vermelho:#F0170C;   /* botões "Faça parte" das capas */
+    --lima:#C8FA05;       /* detalhes da logo */
     --noite:#00127A;
 
     --max:1015px;
     --raio:22px;
     --display:"Anton",Impact,"Arial Narrow",sans-serif;
     --texto:"Jakarta",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+    --ease:cubic-bezier(.2,.8,.2,1);
+    --p:0; /* progresso do scroll no topo (0 → 1), definido via JS */
   }
   *{box-sizing:border-box;margin:0;padding:0}
   html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
@@ -71,12 +71,11 @@
     background-color:var(--azul-profundo);
     background-image:
       radial-gradient(120% 55% at 50% 0%, var(--azul-eletrico) 0%, rgba(9,9,248,0) 72%),
-      radial-gradient(70% 40% at 100% 45%, rgba(0,187,255,.32) 0%, rgba(0,187,255,0) 70%),
+      radial-gradient(70% 40% at 100% 45%, rgba(0,187,255,.30) 0%, rgba(0,187,255,0) 70%),
       radial-gradient(70% 40% at 0% 75%, rgba(9,9,248,.75) 0%, rgba(9,9,248,0) 70%),
       linear-gradient(180deg, var(--azul-eletrico) 0%, var(--azul-profundo) 50%, var(--noite) 100%);
   }
-  /* linhas onduladas suaves, no espírito da capa "Jonas pelos Pets" */
-  body::before{
+  body::before{ /* linhas onduladas suaves, como na capa "Jonas pelos Pets" */
     content:"";position:fixed;inset:0;pointer-events:none;z-index:0;opacity:.12;
     background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='48' viewBox='0 0 240 48'%3E%3Cpath d='M0 24 C40 6 80 6 120 24 S200 42 240 24' fill='none' stroke='%2300BBFF' stroke-width='2'/%3E%3C/svg%3E");
     background-size:240px 48px;
@@ -84,144 +83,210 @@
   main,footer{position:relative;z-index:1}
   a{color:inherit}
   img{max-width:100%}
-  .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
   :focus-visible{outline:3px solid var(--amarelo);outline-offset:3px}
 
-  /* ---------- logo oficial (fundo transparente) ---------- */
-  .logo{display:flex;justify-content:center;padding:26px 16px 0;text-decoration:none}
-  .logo-img{display:block;width:190px;height:auto}
-  footer .logo-img{width:170px}
+  /* barra de progresso de leitura */
+  .progresso{position:fixed;left:0;top:0;height:3px;width:100%;z-index:30;background:var(--amarelo);
+    transform-origin:0 50%;transform:scaleX(var(--leitura,0));pointer-events:none}
 
-  /* ---------- topo ---------- */
+  /* ---------- logo ---------- */
+  .logo{display:flex;justify-content:center;padding:24px 16px 0;text-decoration:none;position:relative;z-index:3}
+  .logo-img{display:block;width:190px;height:auto}
+  footer .logo-img{width:160px}
+
+  /* ---------- topo em camadas ---------- */
   .hero{position:relative;max-width:1750px;margin:0 auto}
-  .hero img{display:block;width:100%;height:auto}
-  .hero img{-webkit-mask-image:linear-gradient(180deg,#000 80%,transparent 100%);mask-image:linear-gradient(180deg,#000 80%,transparent 100%)}
+  .palco{position:relative;width:100%;
+    -webkit-mask-image:linear-gradient(180deg,#000 78%,transparent 100%);mask-image:linear-gradient(180deg,#000 78%,transparent 100%)}
+  .palco.desk{aspect-ratio:2246/1226;max-width:calc(80vh * 2246 / 1226);margin:0 auto}
+  .palco.mob{aspect-ratio:800/1326;display:none}
+  .camada{position:absolute;will-change:transform}
+  .camada img{display:block;width:100%;height:100%}
+  .portal{position:absolute;border-radius:50%}
+  .desk .portal{left:34%;top:9%;width:32%;aspect-ratio:1}
+  .mob .portal{left:14%;top:9.5%;width:72%;aspect-ratio:1}
+
+  /* parallax: as fotos sobem mais rápido que o Jonas; o portal cresce e some */
+  .js .portal{transform:translateY(calc(var(--p) * -40px)) scale(calc(1 + var(--p) * .25));opacity:calc(1 - var(--p) * 1.4)}
+  .js .camada.foto{transform:translateY(calc(var(--p) * -70px));opacity:calc(1 - var(--p) * 1.8)}
+  .js .camada.jonas{transform:translateY(calc(var(--p) * -24px)) scale(calc(1 + var(--p) * .04));transform-origin:50% 100%}
+
+  /* entrada: portal abre, Jonas sobe de dentro dele, fotos aparecem */
+  @keyframes portal-in{from{transform:scale(0);opacity:0}to{transform:scale(1);opacity:1}}
+  @keyframes jonas-in{from{transform:translateY(14%);opacity:0;filter:blur(6px)}to{transform:none;opacity:1;filter:none}}
+  @keyframes foto-in-e{from{transform:translateY(30px) rotate(-5deg) scale(.9);opacity:0}to{transform:none;opacity:1}}
+  @keyframes foto-in-d{from{transform:translateY(30px) rotate(5deg) scale(.9);opacity:0}to{transform:none;opacity:1}}
+  @keyframes flutua{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
+  .anim{display:block;width:100%;height:100%}
+  .js .portal .anim{border-radius:50%}
+  .js .hero .anim{opacity:0}
+  .js .hero.pronto .anim{opacity:1}
+  .js .hero.pronto .portal-wrap{animation:portal-in .9s var(--ease) both}
+  .js .hero.pronto .jonas .anim{animation:jonas-in 1.1s var(--ease) .35s both}
+  .js .hero.pronto .foto .anim{animation:foto-in-e .9s var(--ease) both, flutua 6s ease-in-out 2s infinite}
+  .js .hero.pronto .foto.dir .anim{animation-name:foto-in-d, flutua}
+  .js .hero.pronto .foto:nth-of-type(2) .anim{animation-delay:.75s, 2.2s}
+  .js .hero.pronto .foto:nth-of-type(3) .anim{animation-delay:.6s, 2.9s}
+  .js .hero.pronto .foto:nth-of-type(4) .anim{animation-delay:.6s, 2.5s}
+  .js .hero.pronto .foto:nth-of-type(5) .anim{animation-delay:.75s, 3.2s}
+  .portal-wrap{position:absolute;inset:0;border-radius:50%}
+  .desk .portal .portal-wrap{background:radial-gradient(circle at 50% 40%, var(--ciano) 0%, var(--azul-eletrico) 62%);box-shadow:0 0 0 .45vw var(--amarelo), 0 0 90px 12px rgba(0,187,255,.45)}
+  .mob .portal .portal-wrap{background:radial-gradient(circle at 50% 40%, var(--ciano) 0%, var(--azul-eletrico) 62%);box-shadow:0 0 0 1.3vw var(--amarelo), 0 0 60px 8px rgba(0,187,255,.45)}
+
+  /* ---------- chamada ---------- */
   .intro{position:relative;z-index:2;text-align:center;padding:0 20px;margin:-3vw auto 0;max-width:var(--max)}
   .eyebrow{display:inline-block;font-weight:800;font-size:12px;letter-spacing:.22em;text-transform:uppercase;color:var(--ciano);margin-bottom:10px}
   .intro h1{
     font-family:var(--display);font-weight:400;text-transform:uppercase;
-    font-size:clamp(40px,6vw,76px);line-height:.98;letter-spacing:.005em;color:var(--amarelo);
+    font-size:clamp(42px,6vw,78px);line-height:.98;letter-spacing:.005em;color:var(--amarelo);
     text-shadow:0 5px 0 var(--azul-eletrico), 0 14px 34px rgba(0,0,40,.45);
   }
-  .intro p{margin:14px auto 0;max-width:560px;font-size:clamp(15px,1.6vw,18px);font-weight:500;opacity:.95}
-  .local{display:inline-flex;align-items:center;gap:6px;margin-top:16px;font-size:12.5px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;
-    background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.24);padding:7px 14px;border-radius:999px;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+  .intro h1 .linha{display:block;overflow:hidden;padding-bottom:.06em}
+  .intro h1 .linha>span{display:inline-block}
+  .js .intro h1 .linha>span{transform:translateY(105%)}
+  .js .hero.pronto + .intro h1 .linha>span{transform:none;transition:transform .9s var(--ease)}
+  .js .hero.pronto + .intro h1 .linha:nth-child(1)>span{transition-delay:.9s}
+  .js .hero.pronto + .intro h1 .linha:nth-child(2)>span{transition-delay:1.02s}
+  .intro p{margin:14px auto 0;max-width:520px;font-size:clamp(15px,1.6vw,18px);font-weight:500;opacity:.95}
+  .js .intro p,.js .intro .seta{opacity:0;transform:translateY(10px)}
+  .js .hero.pronto + .intro p,.js .hero.pronto + .intro .seta{opacity:1;transform:none;transition:opacity .7s ease 1.25s, transform .7s var(--ease) 1.25s}
+  .seta{display:inline-flex;margin-top:18px;width:44px;height:44px;border-radius:50%;align-items:center;justify-content:center;
+    border:2px solid rgba(255,255,255,.35);text-decoration:none}
+  .seta svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;animation:quica 1.8s ease-in-out infinite}
+  @keyframes quica{0%,100%{transform:translateY(-2px)}50%{transform:translateY(4px)}}
 
-  /* ---------- cards de link ---------- */
-  .links{max-width:var(--max);margin:36px auto 0;padding:0 16px;display:grid;gap:26px}
+  /* ---------- links ---------- */
+  .links{max-width:var(--max);margin:30px auto 0;padding:0 16px;display:grid;gap:26px;perspective:1200px;scroll-margin-top:24px}
   .card{
     display:block;position:relative;border-radius:var(--raio);overflow:hidden;text-decoration:none;
     background:var(--azul-profundo);
     box-shadow:0 20px 44px -14px rgba(0,0,40,.7), 0 0 0 2px rgba(255,255,255,.1);
-    transition:transform .28s cubic-bezier(.2,.8,.2,1), box-shadow .28s ease;
+    transform:rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));transform-style:preserve-3d;
+    transition:transform .35s var(--ease), box-shadow .3s ease;
   }
   .card img{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:cover}
-  .card::after{ /* brilho que passa no hover */
-    content:"";position:absolute;inset:0;pointer-events:none;
-    background:linear-gradient(110deg,transparent 35%,rgba(255,255,255,.22) 50%,transparent 65%);
-    transform:translateX(-120%);transition:transform .7s ease;
+  .card::after{ /* brilho que acompanha o cursor */
+    content:"";position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity .3s ease;
+    background:radial-gradient(420px circle at var(--mx,50%) var(--my,50%), rgba(255,255,255,.28), transparent 45%);
   }
-  @media (hover:hover){
-    .card:hover{transform:translateY(-5px);box-shadow:0 30px 56px -14px rgba(0,0,40,.8), 0 0 0 3px var(--amarelo)}
-    .card:hover::after{transform:translateX(120%)}
+  @media (hover:hover) and (pointer:fine){
+    .card:hover{box-shadow:0 30px 56px -14px rgba(0,0,40,.8), 0 0 0 3px var(--amarelo)}
+    .card:hover::after{opacity:1}
   }
   .card:active{transform:scale(.985)}
   .card:focus-visible{outline:none;box-shadow:0 0 0 4px var(--amarelo)}
 
-  /* ---------- seções ---------- */
-  .secao{max-width:var(--max);margin:72px auto 0;padding:0 16px}
-  .titulo{font-family:var(--display);font-weight:400;text-transform:uppercase;line-height:1;
-    font-size:clamp(32px,4.4vw,52px);letter-spacing:.005em}
-  .titulo em{font-style:normal;color:var(--amarelo)}
-  .lead{margin-top:10px;font-size:16.5px;opacity:.9;max-width:620px}
+  /* faixa em movimento */
+  .faixa{position:relative;margin:70px 0 0;transform:rotate(-2.5deg);background:var(--amarelo);color:var(--azul-profundo);
+    box-shadow:0 14px 30px -12px rgba(0,0,40,.6);overflow:hidden;white-space:nowrap}
+  .faixa-trilho{display:inline-flex;gap:0;padding:12px 0;animation:corre 28s linear infinite;will-change:transform}
+  .faixa span{font-family:var(--display);font-size:clamp(22px,2.6vw,34px);text-transform:uppercase;letter-spacing:.02em;padding:0 22px;display:inline-flex;align-items:center;gap:44px}
+  .faixa span::after{content:"";width:10px;height:10px;border-radius:50%;background:var(--azul-eletrico);display:inline-block}
+  @keyframes corre{from{transform:translateX(0)}to{transform:translateX(-50%)}}
 
-  /* quem é */
-  .quem{
-    display:grid;grid-template-columns:1.1fr .9fr;gap:28px;align-items:center;
-    background:linear-gradient(135deg, rgba(9,9,248,.55), rgba(0,29,176,.35));
-    border:1px solid rgba(255,255,255,.16);border-radius:28px;padding:36px;
-    box-shadow:inset 0 1px 0 rgba(255,255,255,.15);
-  }
-  .bandeiras{display:flex;flex-wrap:wrap;gap:10px}
-  .tag{display:inline-flex;align-items:center;gap:8px;padding:10px 14px;border-radius:12px;font-weight:700;font-size:14.5px;
-    background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2)}
-  .tag b{color:var(--amarelo);font-weight:800}
+  /* ---------- quem é ---------- */
+  .quem{max-width:var(--max);margin:80px auto 0;padding:0 16px;display:grid;grid-template-columns:auto 1fr;gap:44px;align-items:center}
+  .avatar{position:relative;width:250px;aspect-ratio:1;border-radius:50%;
+    background:radial-gradient(circle at 50% 35%, var(--ciano), var(--azul-eletrico) 70%);
+    box-shadow:0 0 0 6px var(--amarelo), 0 24px 50px -16px rgba(0,0,40,.8);overflow:hidden}
+  .avatar img{position:absolute;left:0;bottom:0;width:100%;height:auto}
+  .quem h2{font-family:var(--display);font-weight:400;text-transform:uppercase;line-height:1;font-size:clamp(36px,4.6vw,56px);letter-spacing:.005em}
+  .quem h2 em{font-style:normal;color:var(--amarelo)}
+  .quem .bio{margin-top:12px;font-size:17px;opacity:.92;max-width:460px}
+  .pilares{list-style:none;margin-top:22px;max-width:460px;border-top:1px solid rgba(255,255,255,.18)}
+  .pilares li{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:13px 0;border-bottom:1px solid rgba(255,255,255,.18);font-weight:700;font-size:16px}
+  .pilares li::after{content:"";width:18px;height:3px;border-radius:2px;background:var(--amarelo);flex:none}
 
-  /* redes */
-  .redes{text-align:center}
-  .redes .lead{margin-left:auto;margin-right:auto}
-  .botoes{display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:14px;margin-top:24px}
-  .btn{
-    display:flex;align-items:center;justify-content:center;gap:10px;min-height:62px;padding:14px 18px;border-radius:16px;
-    font-weight:800;font-size:16px;text-decoration:none;color:var(--branco);
-    background:rgba(255,255,255,.1);border:2px solid rgba(255,255,255,.22);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);
-    transition:transform .2s ease, background .2s ease, border-color .2s ease;
-  }
-  .btn svg{width:22px;height:22px;flex:none;fill:currentColor}
-  .btn:hover{transform:translateY(-2px);background:rgba(255,255,255,.18);border-color:var(--ciano)}
-  .btn.zap{background:var(--vermelho);border-color:var(--vermelho);box-shadow:0 12px 26px -10px rgba(240,23,12,.8)}
-  .btn.zap:hover{background:#ff2a1f;border-color:var(--amarelo)}
+  /* ---------- redes (só ícones) ---------- */
+  .redes{max-width:var(--max);margin:76px auto 0;padding:0 16px;text-align:center}
+  .redes .eyebrow{margin-bottom:16px}
+  .icones{display:flex;justify-content:center;gap:16px}
+  .ico{position:relative;width:62px;height:62px;border-radius:50%;display:grid;place-items:center;text-decoration:none;
+    background:rgba(255,255,255,.1);border:2px solid rgba(255,255,255,.24);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);
+    transition:transform .25s var(--ease), background .25s ease, border-color .25s ease}
+  .ico svg{width:26px;height:26px;fill:currentColor}
+  .ico:hover{transform:translateY(-3px);background:var(--amarelo);border-color:var(--amarelo);color:var(--azul-profundo)}
+  .ico.zap{background:var(--vermelho);border-color:var(--vermelho)}
+  .ico.zap::before{content:"";position:absolute;inset:-2px;border-radius:50%;border:2px solid var(--vermelho);animation:pulso 2.2s ease-out infinite}
+  @keyframes pulso{from{transform:scale(1);opacity:.8}to{transform:scale(1.6);opacity:0}}
 
   /* WhatsApp flutuante */
-  .flutuante{
-    position:fixed;right:18px;bottom:calc(18px + env(safe-area-inset-bottom));z-index:20;
-    display:flex;align-items:center;gap:8px;padding:12px 16px 12px 13px;border-radius:999px;
-    background:var(--vermelho);color:#fff;text-decoration:none;font-weight:800;font-size:14px;
-    box-shadow:0 12px 28px -8px rgba(0,0,0,.55);
-    opacity:0;transform:translateY(16px);pointer-events:none;transition:opacity .3s ease, transform .3s ease;
-  }
-  .flutuante svg{width:22px;height:22px;fill:currentColor}
+  .flutuante{position:fixed;right:18px;bottom:calc(18px + env(safe-area-inset-bottom));z-index:20;
+    width:56px;height:56px;border-radius:50%;display:grid;place-items:center;
+    background:var(--vermelho);color:#fff;box-shadow:0 12px 28px -8px rgba(0,0,0,.55);
+    opacity:0;transform:translateY(16px) scale(.9);pointer-events:none;transition:opacity .3s ease, transform .3s var(--ease)}
+  .flutuante svg{width:26px;height:26px;fill:currentColor}
   .flutuante.on{opacity:1;transform:none;pointer-events:auto}
 
   /* rodapé */
-  footer{text-align:center;padding:64px 16px calc(48px + env(safe-area-inset-bottom));margin-top:56px;border-top:1px solid rgba(255,255,255,.1)}
+  footer{text-align:center;padding:64px 16px calc(48px + env(safe-area-inset-bottom));margin-top:72px;border-top:1px solid rgba(255,255,255,.1)}
   footer .logo{padding-top:0}
   footer small{display:block;margin-top:16px;font-size:12px;opacity:.7}
 
-  /* entrada suave ao rolar */
-  .js .reveal{opacity:0;transform:translateY(22px);transition:opacity .6s ease, transform .6s cubic-bezier(.2,.8,.2,1)}
+  /* revelação ao rolar */
+  .js .reveal{opacity:0;transform:translateY(34px) rotateX(8deg);transition:opacity .7s ease, transform .8s var(--ease)}
   .js .reveal.in{opacity:1;transform:none}
+  .js .card.reveal.in{transform:rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg))}
 
   @media (max-width:767px){
+    .palco.desk{display:none}
+    .palco.mob{display:block}
     .logo-img{width:156px}
-    .logo{padding-top:20px}
+    .logo{padding-top:18px}
     .intro{margin-top:-44vw}
-    .links{gap:18px;margin-top:28px;padding:0 14px}
+    .links{gap:18px;margin-top:24px;padding:0 14px}
     .card{border-radius:16px}
-    .secao{margin-top:56px;padding:0 14px}
-    .quem{grid-template-columns:1fr;padding:26px 22px;border-radius:22px;gap:20px}
-    .botoes{grid-template-columns:1fr}
-    .flutuante span{display:none}
-    .flutuante{padding:14px}
+    .faixa{margin-top:56px}
+    .quem{grid-template-columns:1fr;text-align:center;justify-items:center;gap:26px;margin-top:64px;padding:0 20px}
+    .avatar{width:190px}
+    .quem .bio,.pilares{margin-left:auto;margin-right:auto}
+    .pilares{width:100%}
+    .pilares li{justify-content:center;gap:12px}
+    .pilares li::after{display:none}
+    .redes{margin-top:60px}
   }
   @media (prefers-reduced-motion:reduce){
-    *{transition:none!important;scroll-behavior:auto!important}
-    .reveal{opacity:1;transform:none}
+    *,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+    .js .hero .anim,.js .reveal,.js .intro p,.js .intro .seta{opacity:1!important;transform:none!important}
+    .js .intro h1 .linha>span{transform:none!important}
+    .camada,.portal{transform:none!important;opacity:1!important}
   }
 </style>
 </head>
 <body>
+<div class="progresso" aria-hidden="true"></div>
 <main>
   <a class="logo" href="#topo" id="topo" aria-label="Vereador Jonas da Prestação">
     <img class="logo-img" src="img/logo.webp" width="200" height="85" alt="">
   </a>
 
-  <section class="hero" aria-label="Apresentação">
-    <picture>
-      <source media="(max-width: 767px)" srcset="img/topo-mobile.webp" width="800" height="1326">
-      <img src="img/topo-desktop.webp" width="2246" height="1226" alt="Vereador Jonas da Prestação, com fotos de ações do mandato em Paulista" fetchpriority="high">
-    </picture>
+  <!-- TOPO EM CAMADAS: portal, fotos e o Jonas saindo do portal -->
+  <section class="hero" id="hero" aria-label="Vereador Jonas da Prestação, com fotos de ações do mandato em Paulista">
+    <div class="palco desk" aria-hidden="true">
+      <div class="portal"><div class="portal-wrap anim"></div></div>
+      <div class="camada foto" style="left:2.983%;top:9.054%;width:18.388%;height:50.408%"><img class="anim" src="img/hero/desk-foto1.webp" alt="" loading="lazy" decoding="async"></div>
+      <div class="camada foto" style="left:24.711%;top:12.561%;width:17.186%;height:47.064%"><img class="anim" src="img/hero/desk-foto2.webp" alt="" loading="lazy" decoding="async"></div>
+      <div class="camada foto dir" style="left:59.884%;top:11.990%;width:17.186%;height:47.064%"><img class="anim" src="img/hero/desk-foto3.webp" alt="" loading="lazy" decoding="async"></div>
+      <div class="camada foto dir" style="left:79.252%;top:9.054%;width:18.388%;height:50.408%"><img class="anim" src="img/hero/desk-foto4.webp" alt="" loading="lazy" decoding="async"></div>
+      <div class="camada jonas" style="left:31.612%;top:4.894%;width:36.776%;height:90.294%"><img class="anim" src="img/hero/desk-jonas.webp" alt="" loading="lazy" decoding="async" fetchpriority="high"></div>
+    </div>
+    <div class="palco mob" aria-hidden="true">
+      <div class="portal"><div class="portal-wrap anim"></div></div>
+      <div class="camada foto" style="left:0%;top:13.650%;width:32.5%;height:33.560%"><img class="anim" src="img/hero/mob-foto1.webp" alt="" loading="lazy" decoding="async"></div>
+      <div class="camada foto dir" style="left:71.375%;top:13.273%;width:28.625%;height:33.484%"><img class="anim" src="img/hero/mob-foto2.webp" alt="" loading="lazy" decoding="async"></div>
+      <div class="camada jonas" style="left:10.25%;top:8.22%;width:79.5%;height:64.253%"><img class="anim" src="img/hero/mob-jonas.webp" alt="" loading="lazy" decoding="async" fetchpriority="high"></div>
+    </div>
   </section>
 
   <section class="intro">
-    <span class="eyebrow">Bem-vindos à</span>
-    <h1>Central do<br>nosso mandato</h1>
-    <p>Fique por dentro do que temos feito em Paulista para melhorar a qualidade de vida da nossa gente. 🩵</p>
-    <span class="local">📍 Paulista · Pernambuco</span>
+    <span class="eyebrow">Links úteis</span>
+    <h1><span class="linha"><span>Conecte-se</span></span><span class="linha"><span>com o Jonas</span></span></h1>
+    <p>Entre nos grupos, acompanhe o mandato e fale direto com o gabinete. É só tocar.</p>
+    <a class="seta" href="#links" aria-label="Ir para os links"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6"/></svg></a>
   </section>
 
-  <!-- LINKS PRINCIPAIS -->
-  <nav class="links" aria-label="Links do mandato">
+  <!-- LINKS -->
+  <nav class="links" id="links" aria-label="Links do vereador">
     <a class="card reveal" href="https://chat.whatsapp.com/HDXFth7rSMkAzwyWNFKaba" target="_blank" rel="noopener" data-track="grupo_time_do_jonas">
       <img src="img/time-do-jonas.webp" width="1600" height="900" alt="#TimeDoJonas: acompanhe de perto as ações, novidades e conquistas do mandato. Faça parte do grupo no WhatsApp" decoding="async">
     </a>
@@ -233,47 +298,48 @@
     </a>
   </nav>
 
+  <!-- FAIXA -->
+  <div class="faixa" aria-hidden="true">
+    <div class="faixa-trilho">
+      <span>#TimeDoJonas</span><span>Jonas pelos Pets</span><span>Central do Mandato</span><span>Paulista · PE</span>
+      <span>#TimeDoJonas</span><span>Jonas pelos Pets</span><span>Central do Mandato</span><span>Paulista · PE</span>
+    </div>
+  </div>
+
   <!-- QUEM É -->
-  <section class="secao" aria-labelledby="t-quem">
-    <div class="quem reveal">
-      <div>
-        <span class="eyebrow">Quem é</span>
-        <h2 class="titulo" id="t-quem">Jonas da <em>Prestação</em></h2>
-        <p class="lead">Vereador do Paulista-PE. Ao lado do empreendedor e defensor da saúde e dos animais. Pai, contador e advogado.</p>
-      </div>
-      <div class="bandeiras" aria-label="Bandeiras do mandato">
-        <span class="tag">🛍️ Ao lado do empreendedor</span>
-        <span class="tag">🏥 Defensor da saúde</span>
-        <span class="tag">🐾 Defensor dos animais</span>
-      </div>
+  <section class="quem" aria-labelledby="t-quem">
+    <figure class="avatar reveal"><img src="img/jonas-avatar.webp" width="480" height="480" alt="Jonas da Prestação" loading="lazy" decoding="async"></figure>
+    <div class="reveal">
+      <span class="eyebrow">Quem é</span>
+      <h2 id="t-quem">Jonas da <em>Prestação</em></h2>
+      <p class="bio">Vereador do Paulista-PE. Pai, contador e advogado.</p>
+      <ul class="pilares">
+        <li>Ao lado do empreendedor</li>
+        <li>Defensor da saúde</li>
+        <li>Defensor dos animais</li>
+      </ul>
     </div>
   </section>
 
   <!-- REDES -->
-  <section class="secao redes" aria-labelledby="t-redes">
-    <span class="eyebrow">Nas redes</span>
-    <h2 class="titulo" id="t-redes">Nos <em>acompanhe</em></h2>
-    <p class="lead">Bastidores, ações nos bairros e as novidades do mandato.</p>
-    <div class="botoes">
-      <a class="btn zap" href="https://wa.me/5581995013954?text=Ol%C3%A1%2C%20Vereador%20Jonas%20da%20Presta%C3%A7%C3%A3o!%20Gostaria%20de%20falar%20sobre%20uma%20demanda%20do%20meu%20bairro." target="_blank" rel="noopener" data-track="whatsapp_gabinete">
+  <section class="redes" aria-label="Redes sociais e contato">
+    <span class="eyebrow">Nos acompanhe</span>
+    <div class="icones">
+      <a class="ico zap" href="https://wa.me/5581995013954?text=Ol%C3%A1%2C%20Vereador%20Jonas%20da%20Presta%C3%A7%C3%A3o!%20Gostaria%20de%20falar%20sobre%20uma%20demanda%20do%20meu%20bairro." target="_blank" rel="noopener" data-track="whatsapp_gabinete" aria-label="Fale com o gabinete pelo WhatsApp" title="WhatsApp do gabinete">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.66 15l-1.3 4.76 4.88-1.28A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.18-1.15l-.3-.18-2.9.76.78-2.83-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.14c-.25-.12-1.46-.72-1.69-.8-.23-.08-.39-.12-.56.12-.16.25-.64.8-.79.97-.14.16-.29.18-.54.06a6.7 6.7 0 0 1-1.98-1.22 7.4 7.4 0 0 1-1.37-1.7c-.14-.25 0-.38.11-.5.11-.11.25-.29.37-.43.12-.15.16-.25.25-.41.08-.17.04-.31-.02-.44-.06-.12-.56-1.34-.76-1.84-.2-.48-.4-.41-.56-.42h-.47a.9.9 0 0 0-.66.31 2.76 2.76 0 0 0-.86 2.06 4.8 4.8 0 0 0 1 2.55 11 11 0 0 0 4.2 3.7c.59.26 1.05.41 1.4.52.6.19 1.13.16 1.56.1.48-.07 1.46-.6 1.67-1.18.2-.58.2-1.07.14-1.18-.06-.1-.22-.16-.47-.28z"/></svg>
-        Fale com o gabinete
       </a>
-      <a class="btn" href="https://instagram.com/jonasdaprestacao" target="_blank" rel="noopener" data-track="instagram">
+      <a class="ico" href="https://instagram.com/jonasdaprestacao" target="_blank" rel="noopener" data-track="instagram" aria-label="Instagram @jonasdaprestacao" title="Instagram">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 7.3A4.7 4.7 0 1 0 16.7 12 4.7 4.7 0 0 0 12 7.3zm0 7.75A3.05 3.05 0 1 1 15.05 12 3.05 3.05 0 0 1 12 15.05zM17 5.9a1.1 1.1 0 1 0 1.1 1.1A1.1 1.1 0 0 0 17 5.9zM21.94 7.1a5.9 5.9 0 0 0-1.6-4.18A5.9 5.9 0 0 0 16.16 1.3C14.5 1.2 9.5 1.2 7.84 1.3A5.9 5.9 0 0 0 3.66 2.9 5.9 5.9 0 0 0 2.06 7.1c-.1 1.65-.1 6.65 0 8.3a5.9 5.9 0 0 0 1.6 4.18 5.9 5.9 0 0 0 4.18 1.6c1.66.1 6.66.1 8.32 0a5.9 5.9 0 0 0 4.18-1.6 5.9 5.9 0 0 0 1.6-4.18c.1-1.65.1-6.65 0-8.3zM19.8 17.2a3.37 3.37 0 0 1-1.9 1.9c-1.31.52-4.43.4-5.9.4s-4.59.11-5.9-.4a3.37 3.37 0 0 1-1.9-1.9c-.52-1.31-.4-4.43-.4-5.9s-.11-4.59.4-5.9a3.37 3.37 0 0 1 1.9-1.9c1.31-.52 4.43-.4 5.9-.4s4.59-.11 5.9.4a3.37 3.37 0 0 1 1.9 1.9c.52 1.31.4 4.43.4 5.9s.12 4.59-.4 5.9z"/></svg>
-        Instagram
       </a>
-      <a class="btn" href="https://tiktok.com/@Jonasdaprestacao" target="_blank" rel="noopener" data-track="tiktok">
+      <a class="ico" href="https://tiktok.com/@Jonasdaprestacao" target="_blank" rel="noopener" data-track="tiktok" aria-label="TikTok @jonasdaprestacao" title="TikTok">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16.6 2h-3.3v13.2a2.9 2.9 0 1 1-2.9-2.9c.3 0 .6.05.88.13V9.07a6.2 6.2 0 1 0 5.32 6.13V8.6a7.9 7.9 0 0 0 4.4 1.33V6.6A4.4 4.4 0 0 1 16.6 2z"/></svg>
-        TikTok
       </a>
     </div>
   </section>
 </main>
 
 <a class="flutuante" id="flutuante" href="https://wa.me/5581995013954?text=Ol%C3%A1%2C%20Vereador%20Jonas%20da%20Presta%C3%A7%C3%A3o!%20Gostaria%20de%20falar%20sobre%20uma%20demanda%20do%20meu%20bairro." target="_blank" rel="noopener" data-track="whatsapp_flutuante" aria-label="Fale com o gabinete pelo WhatsApp">
-  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.66 15l-1.3 4.76 4.88-1.28A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.18-1.150l-.3-.18-2.9.76.78-2.83-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.14c-.25-.12-1.46-.72-1.69-.8-.23-.08-.39-.12-.56.12-.16.25-.64.8-.79.97-.14.16-.29.18-.54.06a6.7 6.7 0 0 1-1.98-1.22 7.4 7.4 0 0 1-1.37-1.7c-.14-.25 0-.38.11-.5.11-.11.25-.29.37-.43.12-.15.16-.25.25-.41.08-.17.04-.31-.02-.44-.06-.12-.56-1.34-.76-1.84-.2-.48-.4-.41-.56-.42h-.47a.9.9 0 0 0-.66.31 2.76 2.76 0 0 0-.86 2.060 4.8 4.8 0 0 0 1 2.55 11 11 0 0 0 4.2 3.7c.59.26 1.05.41 1.4.52.6.19 1.13.16 1.56.1.48-.07 1.46-.6 1.67-1.18.2-.58.2-1.07.14-1.18-.06-.1-.22-.16-.47-.28z"/></svg>
-  <span>Fale com o gabinete</span>
+  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.66 15l-1.3 4.76 4.88-1.28A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.18-1.15l-.3-.18-2.9.76.78-2.83-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.14c-.25-.12-1.46-.72-1.69-.8-.23-.08-.39-.12-.56.12-.16.25-.64.8-.79.97-.14.16-.29.18-.54.06a6.7 6.7 0 0 1-1.98-1.22 7.4 7.4 0 0 1-1.37-1.7c-.14-.25 0-.38.11-.5.11-.11.25-.29.37-.43.12-.15.16-.25.25-.41.08-.17.04-.31-.02-.44-.06-.12-.56-1.34-.76-1.84-.2-.48-.4-.41-.56-.42h-.47a.9.9 0 0 0-.66.31 2.76 2.76 0 0 0-.86 2.06 4.8 4.8 0 0 0 1 2.55 11 11 0 0 0 4.2 3.7c.59.26 1.05.41 1.4.52.6.19 1.13.16 1.56.1.48-.07 1.46-.6 1.67-1.18.2-.58.2-1.07.14-1.18-.06-.1-.22-.16-.47-.28z"/></svg>
 </a>
 
 <footer>
@@ -284,29 +350,75 @@
 </footer>
 
 <script>
+(function () {
+  var doc = document.documentElement;
+  var reduz = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   document.getElementById('ano').textContent = new Date().getFullYear();
 
-  // Entrada suave dos blocos ao rolar
-  (function () {
-    var els = document.querySelectorAll('.reveal');
-    if (!('IntersectionObserver' in window)) { els.forEach(function (e) { e.classList.add('in'); }); return; }
-    var io = new IntersectionObserver(function (entries) {
-      entries.forEach(function (en) { if (en.isIntersecting) { en.target.classList.add('in'); io.unobserve(en.target); } });
-    }, { rootMargin: '0px 0px -8% 0px' });
-    els.forEach(function (e) { io.observe(e); });
-  })();
+  // 1) Entrada do topo: espera a foto do Jonas visível carregar (máx. 1,5s)
+  var hero = document.getElementById('hero');
+  var palco = hero.querySelector(window.matchMedia('(max-width: 767px)').matches ? '.palco.mob' : '.palco.desk');
+  var imgs = palco.querySelectorAll('img');
+  var esperas = Array.prototype.map.call(imgs, function (im) {
+    im.loading = 'eager';
+    return im.decode ? im.decode().catch(function () {}) : Promise.resolve();
+  });
+  var feito = false;
+  function comecar() { if (!feito) { feito = true; hero.classList.add('pronto'); } }
+  Promise.all(esperas).then(comecar);
+  setTimeout(comecar, 1500);
 
-  // Botão flutuante do WhatsApp aparece depois do topo e some no rodapé
-  (function () {
-    var b = document.getElementById('flutuante');
-    function upd() {
-      var y = window.scrollY, h = document.documentElement.scrollHeight - window.innerHeight;
-      b.classList.toggle('on', y > window.innerHeight * 0.6 && y < h - 260);
+  // 2) Revelação ao rolar (com escalonamento nos cards)
+  var reveals = document.querySelectorAll('.reveal');
+  if ('IntersectionObserver' in window && !reduz) {
+    var io = new IntersectionObserver(function (entradas) {
+      entradas.forEach(function (en) {
+        if (!en.isIntersecting) return;
+        var el = en.target, irmaos = el.parentNode.querySelectorAll(':scope > .reveal');
+        var i = Array.prototype.indexOf.call(irmaos, el);
+        el.style.transitionDelay = (i > 0 ? i * 90 : 0) + 'ms';
+        el.classList.add('in');
+        setTimeout(function () { el.style.transitionDelay = ''; }, 1200);
+        io.unobserve(el);
+      });
+    }, { rootMargin: '0px 0px -10% 0px' });
+    reveals.forEach(function (e) { io.observe(e); });
+  } else {
+    reveals.forEach(function (e) { e.classList.add('in'); });
+  }
+
+  // 3) Scroll: parallax do topo, barra de leitura e botão flutuante
+  var flut = document.getElementById('flutuante');
+  var tic = false;
+  function aoRolar() {
+    var y = window.scrollY, vh = window.innerHeight;
+    var total = document.documentElement.scrollHeight - vh;
+    doc.style.setProperty('--leitura', total > 0 ? (y / total).toFixed(4) : 0);
+    if (!reduz) {
+      var h = hero.offsetHeight || 1;
+      doc.style.setProperty('--p', Math.min(Math.max(y / h, 0), 1).toFixed(4));
     }
-    window.addEventListener('scroll', upd, { passive: true }); upd();
-  })();
+    flut.classList.toggle('on', y > vh * 0.7 && y < total - 220);
+    tic = false;
+  }
+  window.addEventListener('scroll', function () { if (!tic) { tic = true; requestAnimationFrame(aoRolar); } }, { passive: true });
+  aoRolar();
 
-  // Eventos de clique para Meta Pixel / GA4 (disparam só se estiverem instalados)
+  // 4) Inclinação 3D e brilho nos cards (só com mouse)
+  if (window.matchMedia('(hover: hover) and (pointer: fine)').matches && !reduz) {
+    document.querySelectorAll('.card').forEach(function (c) {
+      c.addEventListener('pointermove', function (e) {
+        var r = c.getBoundingClientRect(), x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height;
+        c.style.setProperty('--ry', ((x - .5) * 7).toFixed(2) + 'deg');
+        c.style.setProperty('--rx', ((.5 - y) * 6).toFixed(2) + 'deg');
+        c.style.setProperty('--mx', (x * 100).toFixed(1) + '%');
+        c.style.setProperty('--my', (y * 100).toFixed(1) + '%');
+      });
+      c.addEventListener('pointerleave', function () { c.style.setProperty('--rx', '0deg'); c.style.setProperty('--ry', '0deg'); });
+    });
+  }
+
+  // 5) Eventos de clique para Meta Pixel / GA4 (só disparam se estiverem instalados)
   document.querySelectorAll('[data-track]').forEach(function (el) {
     el.addEventListener('click', function () {
       var nome = el.getAttribute('data-track');
@@ -314,6 +426,7 @@
       try { if (window.gtag) gtag('event', 'clique_link', { link: nome }); } catch (e) {}
     });
   });
+})();
 </script>
 </body>
 </html>
