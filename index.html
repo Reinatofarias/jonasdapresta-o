@@ -136,19 +136,20 @@
   .camada{position:absolute;will-change:transform}
   .camada img{display:block;width:100%;height:100%}
 
-  /* brilho azul atrás do Jonas (sem aro) */
+  /* círculo azul atrás do Jonas (sem aro amarelo) */
   .brilho{position:absolute;border-radius:50%}
   .desk .brilho{left:34%;top:9%;width:32%;aspect-ratio:1}
   .mob .brilho{left:14%;top:9.5%;width:72%;aspect-ratio:1}
   .brilho-in{position:absolute;inset:0;border-radius:50%;
-    background:radial-gradient(circle at 50% 40%, var(--ciano) 0%, var(--azul-eletrico) 62%, rgba(9,9,248,0) 72%);
-    box-shadow:0 0 90px 20px rgba(0,187,255,.35)}
-  .js .brilho{transform:translateY(calc(var(--p) * -40px)) scale(calc(1 + var(--p) * .25));opacity:calc(1 - var(--p) * 1.4)}
+    background:radial-gradient(circle at 50% 40%, var(--ciano) 0%, var(--azul-eletrico) 62%)}
+  .desk .brilho-in{box-shadow:0 0 90px 12px rgba(0,187,255,.45)}
+  .mob .brilho-in{box-shadow:0 0 60px 8px rgba(0,187,255,.45)}
+  .js .brilho{transform:translateY(calc(var(--p) * -30px))}
   @keyframes brilho-in{from{transform:scale(.4);opacity:0}to{transform:scale(1);opacity:1}}
   .js .hero.pronto .brilho-in{animation:brilho-in 1s var(--ease) both}
 
   /* parallax: as fotos sobem mais rápido que o Jonas */
-  .js .camada.foto{transform:translateY(calc(var(--p) * -70px));opacity:calc(1 - var(--p) * 1.8)}
+  .js .camada.foto{transform:translateY(calc(var(--p) * -36px))}
   .js .camada.jonas{transform:translateY(calc(var(--p) * -24px)) scale(calc(1 + var(--p) * .04));transform-origin:50% 100%}
 
   /* entrada: Jonas sobe, fotos aparecem */
