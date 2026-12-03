@@ -16,10 +16,14 @@ export default async function handler(req, res) {
   const internos = url.searchParams.get('internos') === '1';
 
   const dur = fim - ini;
-  const iniAnt = new Date(ini - dur);
+  // comparação: por padrão o mesmo número de dias logo antes; o relatório mensal manda o mês anterior inteiro
+  const antIniP = new Date(url.searchParams.get('antIni')), antFimP = new Date(url.searchParams.get('antFim'));
+  const usaAnt = !isNaN(antIniP) && !isNaN(antFimP) && antFimP > antIniP;
+  const iniAnt = usaAnt ? antIniP : new Date(ini - dur);
+  const fimAnt = usaAnt ? antFimP : ini;
   const W = `ts >= $1 AND ts < $2 AND (interno = false OR $3::boolean)`;
   const P = [ini.toISOString(), fim.toISOString(), internos];
-  const Pant = [iniAnt.toISOString(), ini.toISOString(), internos];
+  const Pant = [iniAnt.toISOString(), fimAnt.toISOString(), internos];
 
   const resumoSQL = `
     SELECT

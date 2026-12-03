@@ -74,6 +74,12 @@
 
   /* ---------- conteúdo ---------- */
   main{max-width:1200px;margin:0 auto;padding:24px 24px 64px}
+  .mensal{display:flex;align-items:center;justify-content:space-between;gap:12px 20px;flex-wrap:wrap;background:var(--cartao);border:1px solid var(--linha);
+    border-radius:var(--raio);padding:14px 18px;margin-bottom:18px}
+  .mensal b{display:block;font-size:15px;font-weight:800}
+  .mensal span{font-size:13.5px;color:var(--texto-3)}
+  .mensal-acao{display:flex;gap:8px;flex-wrap:wrap}
+  .mensal select{border:1px solid #D1D5DB;border-radius:10px;padding:9px 12px;font-size:14px;font-weight:600;background:#fff}
   .periodo{font-size:14px;color:var(--texto-2)}
   .periodo b{color:var(--texto);font-weight:700}
   .aviso{background:#FFFBEB;border:1px solid #FCD34D;color:#78350F;border-radius:12px;padding:12px 14px;font-size:14px;margin-top:14px}
@@ -250,6 +256,13 @@
   </div>
 
   <main>
+    <div class="mensal">
+      <div><b>Relatório mensal</b><span>Escolha o mês e baixe o PDF do mês fechado, pronto para a prestação de contas.</span></div>
+      <div class="mensal-acao">
+        <select id="mes-rel" aria-label="Mês do relatório"></select>
+        <button class="btn pri" id="btn-mes" type="button">Baixar PDF do mês</button>
+      </div>
+    </div>
     <p class="periodo" id="periodo"></p>
     <div class="aviso oculto" id="aviso"></div>
 
@@ -381,6 +394,7 @@
   var ORDEM_LINKS = ['grupo_time_do_jonas', 'grupo_jonas_pelos_pets', 'central_do_mandato', 'whatsapp_gabinete', 'whatsapp_flutuante', 'instagram', 'tiktok'];
   var corLink = function (a) { var i = ORDEM_LINKS.indexOf(a); return i < 0 ? '#9CA3AF' : PALETA[i]; };
   var DIAS = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
+  var NOME_MES = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
   var DIAS_LONGO = ['domingo', 'segunda', 'terça', 'quarta', 'quinta', 'sexta', 'sábado'];
   var nome = function (a) { return NOMES[a] || a || '(sem nome)'; };
   var fmt = function (n) { return (Math.round(+n || 0)).toLocaleString('pt-BR'); };
@@ -439,6 +453,10 @@
   $('#internos').addEventListener('change', carregar);
   aplicarPreset('30d');
 
+  function textoComparacao() {
+    if (periodo.antIni) return NOME_MES[periodo.antIni.getMonth()] + ' de ' + periodo.antIni.getFullYear() + (periodo.parcial ? ' (mesmos dias do mês)' : ' (mês anterior inteiro)');
+    return 'o mesmo número de dias logo antes';
+  }
   function textoPeriodo() {
     var dias = Math.round((periodo.fim - periodo.ini) / 864e5);
     return br(periodo.ini) + ' a ' + br(addD(periodo.fim, -1)) + ' (' + dias + (dias === 1 ? ' dia' : ' dias') + ')';
@@ -447,15 +465,16 @@
   // ---------- carregar ----------
   function carregar() {
     var u = '/api/painel/dados?ini=' + encodeURIComponent(periodo.ini.toISOString()) + '&fim=' + encodeURIComponent(periodo.fim.toISOString()) +
-      '&agrupar=' + $('#agrupar').value + '&internos=' + ($('#internos').checked ? 1 : 0);
-    $('#periodo').innerHTML = 'Período: <b>' + textoPeriodo() + '</b>. As variações comparam com o mesmo número de dias logo antes.';
-    fetch(u, { credentials: 'same-origin' }).then(function (r) {
+      '&agrupar=' + $('#agrupar').value + '&internos=' + ($('#internos').checked ? 1 : 0) +
+      (periodo.antIni ? '&antIni=' + encodeURIComponent(periodo.antIni.toISOString()) + '&antFim=' + encodeURIComponent(periodo.antFim.toISOString()) : '');
+    $('#periodo').innerHTML = 'Período: <b>' + textoPeriodo() + '</b>. As variações comparam com ' + textoComparacao() + '.';
+    return fetch(u, { credentials: 'same-origin' }).then(function (r) {
       if (r.status === 401) { $('#painel').classList.add('oculto'); $('#login').classList.remove('oculto'); throw 0; }
       return r.json();
     }).then(function (d) {
       if (d.semBanco) return aviso('O banco de dados ainda não está conectado. Os números aparecem assim que ele estiver ligado.');
       if (d.erro) return aviso(d.erro);
-      aviso(''); ultimo = d;
+      aviso(''); ultimo = d; preencherMeses(d.primeiroEvento);
       return carregarExtras().then(function () { desenhar(d); });
     }).catch(function (e) { if (e !== 0) aviso('Não foi possível carregar os dados agora.'); });
   }
@@ -629,7 +648,7 @@
     f.push('<b>' + fmt(vis) + ' pessoas</b> acessaram a página e <b>' + fmt(r.pessoas_clicaram) + '</b> clicaram em pelo menos um link, somando <b>' + fmt(r.cliques) + ' cliques</b>.');
     if (+a.visitantes) {
       var v = Math.round(((vis - a.visitantes) / a.visitantes) * 100);
-      f.push('Em relação ao período anterior, o número de pessoas ' + (v > 0 ? '<b>cresceu ' + v + '%</b>' : v < 0 ? '<b>caiu ' + Math.abs(v) + '%</b>' : 'ficou estável') + ' (antes: ' + fmt(a.visitantes) + ').');
+      f.push((periodo.antIni ? 'Em relação a ' + NOME_MES[periodo.antIni.getMonth()] + (periodo.parcial ? ' (mesmos dias)' : '') : 'Em relação ao período anterior') + ', o número de pessoas ' + (v > 0 ? '<b>cresceu ' + v + '%</b>' : v < 0 ? '<b>caiu ' + Math.abs(v) + '%</b>' : 'ficou estável') + ' (antes: ' + fmt(a.visitantes) + ').');
     }
     var L = d.links || [], tot = L.reduce(function (s, l) { return s + (+l.cliques); }, 0);
     if (L.length) f.push('O link mais clicado foi <b>' + esc(nome(L[0].alvo)) + '</b>, com ' + fmt(L[0].cliques) + ' cliques (' + pctTxt(+L[0].cliques, tot) + ' do total).');
@@ -836,7 +855,7 @@
 
     var p1 = '<div class="r-pagina">' +
       '<div class="r-capa"><div class="r-logo"><img src="/img/logo.webp" alt=""></div><div><div class="r-tit">Relatório de desempenho</div><div class="r-sub">Links úteis · jonasdaprestacao.com.br</div></div></div>' +
-      '<div class="r-meta"><div><span>Período</span><b>' + textoPeriodo() + '</b></div><div><span>Comparação</span><b>mesmo número de dias anterior</b></div><div><span>Emitido em</span><b>' + hoje + '</b></div></div>' +
+      '<div class="r-meta"><div><span>Período</span><b>' + textoPeriodo() + '</b></div><div><span>Comparação</span><b>' + textoComparacao() + '</b></div><div><span>Emitido em</span><b>' + hoje + '</b></div></div>' +
       '<div class="r-bloco"><h3>Resumo do período</h3><ul class="r-frases">' + frasesAtuais.map(function (x) { return '<li>' + x + '</li>'; }).join('') + '</ul></div>' +
       '<div class="r-kpis">' +
         k('Pessoas que acessaram', fmt(r.visitantes), variacao(r.visitantes, a.visitantes)) +
@@ -951,13 +970,14 @@
     if (!window.jspdf) p.push(script('/painel-administrativo/vendor/jspdf.umd.min.js'));
     return Promise.all(p);
   }
-  $('#btn-pdf').addEventListener('click', function () {
-    if (!ultimo) return;
-    var btn = $('#btn-pdf'), txt = btn.innerHTML;
+  $('#btn-pdf').addEventListener('click', function () { gerarRelatorio($('#btn-pdf')); });
+  function gerarRelatorio(btn) {
+    if (!ultimo) return Promise.resolve();
+    var txt = btn.innerHTML;
     btn.textContent = 'Gerando PDF…'; btn.disabled = true;
     var hold = null;
     function fim() { if (hold) hold.remove(); btn.innerHTML = txt; btn.disabled = false; }
-    carregarPdfLib().then(function () {
+    return carregarPdfLib().then(function () {
       hold = document.createElement('div');
       hold.style.cssText = 'position:absolute;left:-12000px;top:0;width:794px';
       hold.innerHTML = '<style>' + CSS_RELATORIO + '</style>' + montarRelatorio(ultimo);
@@ -970,7 +990,10 @@
       function proxima() {
         if (i >= paginas.length) {
           pdf.setProperties({ title: 'Relatório de desempenho - Jonas da Prestação', author: 'Painel de desempenho' });
-          pdf.save('Relatorio Jonas da Prestacao ' + isoDia(periodo.ini) + ' a ' + isoDia(addD(periodo.fim, -1)) + '.pdf');
+          var nomeArq = periodo.antIni && /^mes-/.test(periodo.p || '')
+            ? 'Relatorio Jonas da Prestacao - ' + NOME_MES[periodo.ini.getMonth()] + ' de ' + periodo.ini.getFullYear() + (periodo.parcial ? ' (parcial)' : '') + '.pdf'
+            : 'Relatorio Jonas da Prestacao ' + isoDia(periodo.ini) + ' a ' + isoDia(addD(periodo.fim, -1)) + '.pdf';
+          pdf.save(nomeArq);
           return;
         }
         var el = paginas[i];
@@ -983,6 +1006,39 @@
       }
       return proxima();
     }).then(fim, function (e) { console.error(e); aviso('Não foi possível gerar o PDF agora.'); fim(); });
+  }
+
+  // ---------- relatório mensal ----------
+  function preencherMeses(desde) {
+    var sel = $('#mes-rel'), hoje = new Date(), atual = sel.value;
+    var ini = desde ? new Date(desde) : new Date(2026, 11, 1);
+    var d = new Date(hoje.getFullYear(), hoje.getMonth(), 1), lim = new Date(ini.getFullYear(), ini.getMonth(), 1), op = [];
+    while (d >= lim && op.length < 36) {
+      var v = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0');
+      var mesAtual = d.getFullYear() === hoje.getFullYear() && d.getMonth() === hoje.getMonth();
+      op.push('<option value="' + v + '">' + NOME_MES[d.getMonth()].charAt(0).toUpperCase() + NOME_MES[d.getMonth()].slice(1) + ' de ' + d.getFullYear() + (mesAtual ? ' (parcial, até hoje)' : '') + '</option>');
+      d = new Date(d.getFullYear(), d.getMonth() - 1, 1);
+    }
+    sel.innerHTML = op.join('');
+    if (escolheuMes && atual && sel.querySelector('option[value="' + atual + '"]')) sel.value = atual;
+    else if (op.length > 1) sel.selectedIndex = 1; // padrão: o último mês fechado
+  }
+  var escolheuMes = false;
+  $('#mes-rel').addEventListener('change', function () { escolheuMes = true; });
+  preencherMeses(null);
+  $('#btn-mes').addEventListener('click', function () {
+    var v = $('#mes-rel').value; if (!v) return;
+    var a = +v.slice(0, 4), m = +v.slice(5, 7) - 1, hoje = d0(new Date());
+    var ini = new Date(a, m, 1), fim = new Date(a, m + 1, 1);
+    if (fim > addD(hoje, 1)) fim = addD(hoje, 1);
+    var parcial = fim < new Date(a, m + 1, 1);
+    var antIni = new Date(a, m - 1, 1), antFim = parcial ? new Date(a, m - 1, fim.getDate()) : new Date(a, m, 1);
+    if (antFim > new Date(a, m, 1)) antFim = new Date(a, m, 1);
+    periodo = { p: 'mes-' + v, ini: ini, fim: fim, antIni: antIni, antFim: antFim, parcial: parcial };
+    $('#d-ini').value = isoDia(ini); $('#d-fim').value = isoDia(addD(fim, -1)); $('#agrupar').value = 'dia';
+    document.querySelectorAll('#presets button').forEach(function (c) { c.classList.remove('on'); });
+    var btn = $('#btn-mes');
+    carregar().then(function () { return gerarRelatorio(btn); });
   });
 
   // ---------- CSV ----------
