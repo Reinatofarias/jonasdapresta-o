@@ -12,12 +12,11 @@ export function temBanco() {
 
 function getPool() {
   if (!pool) {
-    const url = process.env.DATABASE_URL || process.env.POSTGRES_URL;
-    pool = new Pool({
-      connectionString: url,
-      max: 3,
-      ssl: /localhost|127\.0\.0\.1/.test(url) ? false : { rejectUnauthorized: false },
-    });
+    const bruto = process.env.DATABASE_URL || process.env.POSTGRES_URL;
+    const local = /localhost|127\.0\.0\.1/.test(bruto);
+    let url = bruto;
+    try { const u = new URL(bruto); u.searchParams.delete('sslmode'); url = u.toString(); } catch {}
+    pool = new Pool({ connectionString: url, max: 3, ssl: local ? false : { rejectUnauthorized: true } });
   }
   return pool;
 }
