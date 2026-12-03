@@ -4,7 +4,7 @@
 
 ## Estrutura
 - `index.html`: a página inteira (HTML + CSS + JS)
-- `img/logo.svg` (branco) e `img/logo-azul.svg` (para fundo claro): logo vetorizado, recriado do original
+- `img/logo.webp`: logo oficial com fundo transparente (extraída da arte original)
 - `img/`: topo desktop (2246×1226), topo mobile (800×1326), capas 16:9 (1600×900) e `og.jpg` (prévia ao compartilhar)
 - `fonts/`: Anton (títulos) e Plus Jakarta Sans (texto), servidas pelo próprio site
 - `vercel.json`: cache longo para imagens/fontes e cabeçalhos de segurança
