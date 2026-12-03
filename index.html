@@ -102,36 +102,37 @@
   .palco.mob{aspect-ratio:800/1326;display:none}
   .camada{position:absolute;will-change:transform}
   .camada img{display:block;width:100%;height:100%}
-  .portal{position:absolute;border-radius:50%}
-  .desk .portal{left:34%;top:9%;width:32%;aspect-ratio:1}
-  .mob .portal{left:14%;top:9.5%;width:72%;aspect-ratio:1}
 
-  /* parallax: as fotos sobem mais rápido que o Jonas; o portal cresce e some */
-  .js .portal{transform:translateY(calc(var(--p) * -40px)) scale(calc(1 + var(--p) * .25));opacity:calc(1 - var(--p) * 1.4)}
+  /* brilho azul atrás do Jonas (sem aro) */
+  .brilho{position:absolute;border-radius:50%}
+  .desk .brilho{left:34%;top:9%;width:32%;aspect-ratio:1}
+  .mob .brilho{left:14%;top:9.5%;width:72%;aspect-ratio:1}
+  .brilho-in{position:absolute;inset:0;border-radius:50%;
+    background:radial-gradient(circle at 50% 40%, var(--ciano) 0%, var(--azul-eletrico) 62%, rgba(9,9,248,0) 72%);
+    box-shadow:0 0 90px 20px rgba(0,187,255,.35)}
+  .js .brilho{transform:translateY(calc(var(--p) * -40px)) scale(calc(1 + var(--p) * .25));opacity:calc(1 - var(--p) * 1.4)}
+  @keyframes brilho-in{from{transform:scale(.4);opacity:0}to{transform:scale(1);opacity:1}}
+  .js .hero.pronto .brilho-in{animation:brilho-in 1s var(--ease) both}
+
+  /* parallax: as fotos sobem mais rápido que o Jonas */
   .js .camada.foto{transform:translateY(calc(var(--p) * -70px));opacity:calc(1 - var(--p) * 1.8)}
   .js .camada.jonas{transform:translateY(calc(var(--p) * -24px)) scale(calc(1 + var(--p) * .04));transform-origin:50% 100%}
 
-  /* entrada: portal abre, Jonas sobe de dentro dele, fotos aparecem */
-  @keyframes portal-in{from{transform:scale(0);opacity:0}to{transform:scale(1);opacity:1}}
+  /* entrada: Jonas sobe, fotos aparecem */
   @keyframes jonas-in{from{transform:translateY(14%);opacity:0;filter:blur(6px)}to{transform:none;opacity:1;filter:none}}
   @keyframes foto-in-e{from{transform:translateY(30px) rotate(-5deg) scale(.9);opacity:0}to{transform:none;opacity:1}}
   @keyframes foto-in-d{from{transform:translateY(30px) rotate(5deg) scale(.9);opacity:0}to{transform:none;opacity:1}}
   @keyframes flutua{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
   .anim{display:block;width:100%;height:100%}
-  .js .portal .anim{border-radius:50%}
   .js .hero .anim{opacity:0}
   .js .hero.pronto .anim{opacity:1}
-  .js .hero.pronto .portal-wrap{animation:portal-in .9s var(--ease) both}
-  .js .hero.pronto .jonas .anim{animation:jonas-in 1.1s var(--ease) .35s both}
+  .js .hero.pronto .jonas .anim{animation:jonas-in 1.1s var(--ease) .3s both}
   .js .hero.pronto .foto .anim{animation:foto-in-e .9s var(--ease) both, flutua 6s ease-in-out 2s infinite}
   .js .hero.pronto .foto.dir .anim{animation-name:foto-in-d, flutua}
   .js .hero.pronto .foto:nth-of-type(2) .anim{animation-delay:.75s, 2.2s}
   .js .hero.pronto .foto:nth-of-type(3) .anim{animation-delay:.6s, 2.9s}
   .js .hero.pronto .foto:nth-of-type(4) .anim{animation-delay:.6s, 2.5s}
   .js .hero.pronto .foto:nth-of-type(5) .anim{animation-delay:.75s, 3.2s}
-  .portal-wrap{position:absolute;inset:0;border-radius:50%}
-  .desk .portal .portal-wrap{background:radial-gradient(circle at 50% 40%, var(--ciano) 0%, var(--azul-eletrico) 62%);box-shadow:0 0 0 .45vw var(--amarelo), 0 0 90px 12px rgba(0,187,255,.45)}
-  .mob .portal .portal-wrap{background:radial-gradient(circle at 50% 40%, var(--ciano) 0%, var(--azul-eletrico) 62%);box-shadow:0 0 0 1.3vw var(--amarelo), 0 0 60px 8px rgba(0,187,255,.45)}
 
   /* ---------- chamada ---------- */
   .intro{position:relative;z-index:2;text-align:center;padding:0 20px;margin:-3vw auto 0;max-width:var(--max)}
@@ -240,7 +241,7 @@
     *,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
     .js .hero .anim,.js .reveal,.js .intro p,.js .intro .seta{opacity:1!important;transform:none!important}
     .js .intro h1 .linha>span{transform:none!important}
-    .camada,.portal{transform:none!important;opacity:1!important}
+    .camada,.brilho{transform:none!important;opacity:1!important}
   }
 </style>
 </head>
@@ -251,10 +252,10 @@
     <img class="logo-img" src="img/logo.webp" width="200" height="85" alt="">
   </a>
 
-  <!-- TOPO EM CAMADAS: portal, fotos e o Jonas saindo do portal -->
+  <!-- TOPO EM CAMADAS: fotos e o Jonas -->
   <section class="hero" id="hero" aria-label="Vereador Jonas da Prestação, com fotos de ações do mandato em Paulista">
     <div class="palco desk" aria-hidden="true">
-      <div class="portal"><div class="portal-wrap anim"></div></div>
+      <div class="brilho"><div class="brilho-in anim"></div></div>
       <div class="camada foto" style="left:2.983%;top:9.054%;width:18.388%;height:50.408%"><img class="anim" src="img/hero/desk-foto1.webp" alt="" loading="lazy" decoding="async"></div>
       <div class="camada foto" style="left:24.711%;top:12.561%;width:17.186%;height:47.064%"><img class="anim" src="img/hero/desk-foto2.webp" alt="" loading="lazy" decoding="async"></div>
       <div class="camada foto dir" style="left:59.884%;top:11.990%;width:17.186%;height:47.064%"><img class="anim" src="img/hero/desk-foto3.webp" alt="" loading="lazy" decoding="async"></div>
@@ -262,7 +263,7 @@
       <div class="camada jonas" style="left:31.612%;top:4.894%;width:36.776%;height:90.294%"><img class="anim" src="img/hero/desk-jonas.webp" alt="" loading="lazy" decoding="async" fetchpriority="high"></div>
     </div>
     <div class="palco mob" aria-hidden="true">
-      <div class="portal"><div class="portal-wrap anim"></div></div>
+      <div class="brilho"><div class="brilho-in anim"></div></div>
       <div class="camada foto" style="left:0%;top:13.650%;width:32.5%;height:33.560%"><img class="anim" src="img/hero/mob-foto1.webp" alt="" loading="lazy" decoding="async"></div>
       <div class="camada foto dir" style="left:71.375%;top:13.273%;width:28.625%;height:33.484%"><img class="anim" src="img/hero/mob-foto2.webp" alt="" loading="lazy" decoding="async"></div>
       <div class="camada jonas" style="left:10.25%;top:8.22%;width:79.5%;height:64.253%"><img class="anim" src="img/hero/mob-jonas.webp" alt="" loading="lazy" decoding="async" fetchpriority="high"></div>
