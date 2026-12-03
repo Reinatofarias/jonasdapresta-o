@@ -6,7 +6,7 @@
 - `index.html`: a página inteira (HTML + CSS + JS)
 - `img/logo.webp`: logo oficial com fundo transparente (extraída da arte original)
 - `img/hero/`: topo em camadas (Jonas recortado + fotos), versões desktop e mobile, para a animação de entrada e o parallax
-- `img/`: capas 16:9 (1600×900), `jonas-avatar.webp` e `og.jpg` (prévia ao compartilhar)
+- `img/`: capas 16:9 (1600×900), `jonas-avatar.webp` e e `/og.jpg` na raiz (prévia ao compartilhar, 1200×630)
 - `fonts/`: Anton (títulos) e Plus Jakarta Sans (texto), servidas pelo próprio site
 - `vercel.json`: cache longo para imagens/fontes e cabeçalhos de segurança
 
