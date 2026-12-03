@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<script>document.documentElement.className+=' js'</script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Vereador Jonas da Prestação | Central do Mandato · Paulista/PE</title>
+<meta name="description" content="Central do mandato do Vereador Jonas da Prestação em Paulista/PE. Entre nos grupos do WhatsApp, conheça os projetos e fale direto com o gabinete.">
+<meta name="theme-color" content="#0909F8">
+<link rel="canonical" href="/">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+
+<meta property="og:type" content="website">
+<meta property="og:locale" content="pt_BR">
+<meta property="og:site_name" content="Vereador Jonas da Prestação">
+<meta property="og:title" content="Central do Mandato | Vereador Jonas da Prestação">
+<meta property="og:description" content="Tudo sobre o nosso mandato, em um só lugar. Grupos, projetos e contato com o gabinete.">
+<meta property="og:image" content="img/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="675">
+<meta name="twitter:card" content="summary_large_image">
+
+<link rel="preload" href="fonts/anton.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/jakarta.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" as="image" href="img/topo-mobile.webp" media="(max-width: 767px)">
+<link rel="preload" as="image" href="img/topo-desktop.webp" media="(min-width: 768px)">
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "Person",
+  "name": "Jonas da Prestação",
+  "jobTitle": "Vereador",
+  "worksFor": { "@type": "GovernmentOrganization", "name": "Câmara Municipal do Paulista" },
+  "address": { "@type": "PostalAddress", "addressLocality": "Paulista", "addressRegion": "PE", "addressCountry": "BR" },
+  "sameAs": [
+    "https://instagram.com/jonasdaprestacao",
+    "https://tiktok.com/@Jonasdaprestacao"
+  ]
+}
+</script>
+
+<style>
+  @font-face{font-family:"Anton";src:url(fonts/anton.woff2) format("woff2");font-weight:400;font-style:normal;font-display:swap}
+  @font-face{font-family:"Jakarta";src:url(fonts/jakarta.woff2) format("woff2");font-weight:200 800;font-style:normal;font-display:swap}
+
+  :root{
+    /* Paleta oficial do vereador */
+    --azul-eletrico:#0909F8;
+    --azul-profundo:#001DB0;
+    --ciano:#00BBFF;
+    --amarelo:#FFF200;
+    --branco:#FFFFFF;
+    --preto:#000000;
+    /* apoio (vermelho dos botões "Faça parte" das capas) */
+    --vermelho:#F0170C;
+    --noite:#00127A;
+
+    --max:1015px;
+    --raio:22px;
+    --display:"Anton",Impact,"Arial Narrow",sans-serif;
+    --texto:"Jakarta",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+  body{
+    font-family:var(--texto);color:var(--branco);line-height:1.5;
+    min-height:100vh;overflow-x:hidden;
+    background-color:var(--azul-profundo);
+    background-image:
+      radial-gradient(120% 55% at 50% 0%, var(--azul-eletrico) 0%, rgba(9,9,248,0) 72%),
+      radial-gradient(70% 40% at 100% 45%, rgba(0,187,255,.32) 0%, rgba(0,187,255,0) 70%),
+      radial-gradient(70% 40% at 0% 75%, rgba(9,9,248,.75) 0%, rgba(9,9,248,0) 70%),
+      linear-gradient(180deg, var(--azul-eletrico) 0%, var(--azul-profundo) 50%, var(--noite) 100%);
+  }
+  /* linhas onduladas suaves, no espírito da capa "Jonas pelos Pets" */
+  body::before{
+    content:"";position:fixed;inset:0;pointer-events:none;z-index:0;opacity:.12;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='48' viewBox='0 0 240 48'%3E%3Cpath d='M0 24 C40 6 80 6 120 24 S200 42 240 24' fill='none' stroke='%2300BBFF' stroke-width='2'/%3E%3C/svg%3E");
+    background-size:240px 48px;
+  }
+  main,footer{position:relative;z-index:1}
+  a{color:inherit}
+  img{max-width:100%}
+  .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+  :focus-visible{outline:3px solid var(--amarelo);outline-offset:3px}
+
+  /* ---------- logo (texto, fiel ao lettering "Jonas da prestação") ---------- */
+  .logo{display:flex;justify-content:center;padding:26px 16px 0;text-decoration:none}
+  .logo-mark{display:inline-flex;flex-direction:column;align-items:flex-end;line-height:1}
+  .logo-mark .ver{font-size:9.5px;letter-spacing:.34em;font-weight:700;opacity:.85;margin-bottom:3px;align-self:center;padding-left:18px}
+  .logo-mark .nome{font-weight:800;font-size:44px;letter-spacing:-.035em;position:relative;padding-left:16px}
+  .logo-mark .nome::before{content:"";position:absolute;left:0;top:54%;width:10px;height:10px;border-radius:50%;background:var(--amarelo)}
+  .logo-mark .sob{font-weight:700;font-size:17px;margin-top:-1px}
+
+  /* ---------- topo ---------- */
+  .hero{position:relative;max-width:1750px;margin:0 auto}
+  .hero img{display:block;width:100%;height:auto}
+  .hero img{-webkit-mask-image:linear-gradient(180deg,#000 80%,transparent 100%);mask-image:linear-gradient(180deg,#000 80%,transparent 100%)}
+  .intro{position:relative;z-index:2;text-align:center;padding:0 20px;margin:-3vw auto 0;max-width:var(--max)}
+  .eyebrow{display:inline-block;font-weight:800;font-size:12px;letter-spacing:.22em;text-transform:uppercase;color:var(--ciano);margin-bottom:10px}
+  .intro h1{
+    font-family:var(--display);font-weight:400;text-transform:uppercase;
+    font-size:clamp(40px,6vw,76px);line-height:.98;letter-spacing:.005em;color:var(--amarelo);
+    text-shadow:0 5px 0 var(--azul-eletrico), 0 14px 34px rgba(0,0,40,.45);
+  }
+  .intro p{margin:14px auto 0;max-width:560px;font-size:clamp(15px,1.6vw,18px);font-weight:500;opacity:.95}
+  .local{display:inline-flex;align-items:center;gap:6px;margin-top:16px;font-size:12.5px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;
+    background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.24);padding:7px 14px;border-radius:999px;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+
+  /* ---------- cards de link ---------- */
+  .links{max-width:var(--max);margin:36px auto 0;padding:0 16px;display:grid;gap:26px}
+  .card{
+    display:block;position:relative;border-radius:var(--raio);overflow:hidden;text-decoration:none;
+    background:var(--azul-profundo);
+    box-shadow:0 20px 44px -14px rgba(0,0,40,.7), 0 0 0 2px rgba(255,255,255,.1);
+    transition:transform .28s cubic-bezier(.2,.8,.2,1), box-shadow .28s ease;
+  }
+  .card img{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:cover}
+  .card::after{ /* brilho que passa no hover */
+    content:"";position:absolute;inset:0;pointer-events:none;
+    background:linear-gradient(110deg,transparent 35%,rgba(255,255,255,.22) 50%,transparent 65%);
+    transform:translateX(-120%);transition:transform .7s ease;
+  }
+  @media (hover:hover){
+    .card:hover{transform:translateY(-5px);box-shadow:0 30px 56px -14px rgba(0,0,40,.8), 0 0 0 3px var(--amarelo)}
+    .card:hover::after{transform:translateX(120%)}
+  }
+  .card:active{transform:scale(.985)}
+  .card:focus-visible{outline:none;box-shadow:0 0 0 4px var(--amarelo)}
+
+  /* ---------- seções ---------- */
+  .secao{max-width:var(--max);margin:72px auto 0;padding:0 16px}
+  .titulo{font-family:var(--display);font-weight:400;text-transform:uppercase;line-height:1;
+    font-size:clamp(32px,4.4vw,52px);letter-spacing:.005em}
+  .titulo em{font-style:normal;color:var(--amarelo)}
+  .lead{margin-top:10px;font-size:16.5px;opacity:.9;max-width:620px}
+
+  /* quem é */
+  .quem{
+    display:grid;grid-template-columns:1.1fr .9fr;gap:28px;align-items:center;
+    background:linear-gradient(135deg, rgba(9,9,248,.55), rgba(0,29,176,.35));
+    border:1px solid rgba(255,255,255,.16);border-radius:28px;padding:36px;
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.15);
+  }
+  .bandeiras{display:flex;flex-wrap:wrap;gap:10px}
+  .tag{display:inline-flex;align-items:center;gap:8px;padding:10px 14px;border-radius:12px;font-weight:700;font-size:14.5px;
+    background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2)}
+  .tag b{color:var(--amarelo);font-weight:800}
+
+  /* projetos */
+  .projetos{display:grid;grid-template-columns:repeat(2,1fr);gap:16px;margin-top:26px}
+  .proj{
+    position:relative;padding:22px 22px 22px 22px;border-radius:18px;
+    background:var(--branco);color:#0b1033;
+    box-shadow:0 14px 30px -14px rgba(0,0,40,.7);
+    border-top:5px solid var(--azul-eletrico);
+  }
+  .proj:nth-child(3n+2){border-top-color:var(--ciano)}
+  .proj:nth-child(3n){border-top-color:var(--amarelo)}
+  .proj .num{display:inline-block;font-size:11.5px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;
+    color:var(--azul-profundo);background:#e8ecff;padding:5px 9px;border-radius:7px}
+  .proj h3{margin-top:12px;font-size:19px;line-height:1.25;font-weight:800;color:var(--azul-profundo);letter-spacing:-.01em}
+  .proj p{margin-top:6px;font-size:14.5px;line-height:1.5;color:#2c3358}
+  .proj .ico{position:absolute;top:18px;right:18px;font-size:24px;line-height:1}
+  .ver-mais{display:flex;justify-content:center;margin-top:22px}
+  .ver-mais a{font-weight:800;font-size:15px;text-decoration:none;border-bottom:2px solid var(--amarelo);padding-bottom:2px}
+  .ver-mais a:hover{color:var(--amarelo)}
+
+  /* redes */
+  .redes{text-align:center}
+  .redes .lead{margin-left:auto;margin-right:auto}
+  .botoes{display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:14px;margin-top:24px}
+  .btn{
+    display:flex;align-items:center;justify-content:center;gap:10px;min-height:62px;padding:14px 18px;border-radius:16px;
+    font-weight:800;font-size:16px;text-decoration:none;color:var(--branco);
+    background:rgba(255,255,255,.1);border:2px solid rgba(255,255,255,.22);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);
+    transition:transform .2s ease, background .2s ease, border-color .2s ease;
+  }
+  .btn svg{width:22px;height:22px;flex:none;fill:currentColor}
+  .btn:hover{transform:translateY(-2px);background:rgba(255,255,255,.18);border-color:var(--ciano)}
+  .btn.zap{background:var(--vermelho);border-color:var(--vermelho);box-shadow:0 12px 26px -10px rgba(240,23,12,.8)}
+  .btn.zap:hover{background:#ff2a1f;border-color:var(--amarelo)}
+
+  /* WhatsApp flutuante */
+  .flutuante{
+    position:fixed;right:18px;bottom:calc(18px + env(safe-area-inset-bottom));z-index:20;
+    display:flex;align-items:center;gap:8px;padding:12px 16px 12px 13px;border-radius:999px;
+    background:var(--vermelho);color:#fff;text-decoration:none;font-weight:800;font-size:14px;
+    box-shadow:0 12px 28px -8px rgba(0,0,0,.55);
+    opacity:0;transform:translateY(16px);pointer-events:none;transition:opacity .3s ease, transform .3s ease;
+  }
+  .flutuante svg{width:22px;height:22px;fill:currentColor}
+  .flutuante.on{opacity:1;transform:none;pointer-events:auto}
+
+  /* rodapé */
+  footer{text-align:center;padding:64px 16px calc(48px + env(safe-area-inset-bottom));margin-top:56px;border-top:1px solid rgba(255,255,255,.1)}
+  footer .logo{padding-top:0}
+  footer small{display:block;margin-top:16px;font-size:12px;opacity:.7}
+
+  /* entrada suave ao rolar */
+  .js .reveal{opacity:0;transform:translateY(22px);transition:opacity .6s ease, transform .6s cubic-bezier(.2,.8,.2,1)}
+  .js .reveal.in{opacity:1;transform:none}
+
+  @media (max-width:767px){
+    .logo-mark .nome{font-size:36px}
+    .logo{padding-top:20px}
+    .intro{margin-top:-44vw}
+    .links{gap:18px;margin-top:28px;padding:0 14px}
+    .card{border-radius:16px}
+    .secao{margin-top:56px;padding:0 14px}
+    .quem{grid-template-columns:1fr;padding:26px 22px;border-radius:22px;gap:20px}
+    .projetos{grid-template-columns:1fr}
+    .botoes{grid-template-columns:1fr}
+    .flutuante span{display:none}
+    .flutuante{padding:14px}
+  }
+  @media (prefers-reduced-motion:reduce){
+    *{transition:none!important;scroll-behavior:auto!important}
+    .reveal{opacity:1;transform:none}
+  }
+</style>
+</head>
+<body>
+<main>
+  <a class="logo" href="#topo" id="topo" aria-label="Vereador Jonas da Prestação">
+    <span class="logo-mark" aria-hidden="true"><span class="ver">VEREADOR</span><span class="nome">Jonas</span><span class="sob">da prestação</span></span>
+  </a>
+
+  <section class="hero" aria-label="Apresentação">
+    <picture>
+      <source media="(max-width: 767px)" srcset="img/topo-mobile.webp" width="800" height="1326">
+      <img src="img/topo-desktop.webp" width="2246" height="1226" alt="Vereador Jonas da Prestação, com fotos de ações do mandato em Paulista" fetchpriority="high">
+    </picture>
+  </section>
+
+  <section class="intro">
+    <span class="eyebrow">Bem-vindos à</span>
+    <h1>Central do<br>nosso mandato</h1>
+    <p>Fique por dentro do que temos feito em Paulista para melhorar a qualidade de vida da nossa gente. 🩵</p>
+    <span class="local">📍 Paulista · Pernambuco</span>
+  </section>
+
+  <!-- LINKS PRINCIPAIS -->
+  <nav class="links" aria-label="Links do mandato">
+    <a class="card reveal" href="https://chat.whatsapp.com/HDXFth7rSMkAzwyWNFKaba" target="_blank" rel="noopener" data-track="grupo_time_do_jonas">
+      <img src="img/time-do-jonas.webp" width="1600" height="900" alt="#TimeDoJonas: acompanhe de perto as ações, novidades e conquistas do mandato. Faça parte do grupo no WhatsApp" decoding="async">
+    </a>
+    <a class="card reveal" href="https://chat.whatsapp.com/GK2IA3czwMJ5vyIa5EkvZs" target="_blank" rel="noopener" data-track="grupo_jonas_pelos_pets">
+      <img src="img/jonas-pelos-pets.webp" width="1600" height="900" alt="Jonas pelos Pets: um grupo feito para quem acredita na causa animal. Faça parte do grupo no WhatsApp" decoding="async">
+    </a>
+    <a class="card reveal" href="#trabalho" data-track="central_do_mandato">
+      <img src="img/central-do-mandato.webp" width="1600" height="900" alt="Central do Mandato: tudo sobre o nosso mandato em um só lugar. Toque para acessar" decoding="async">
+    </a>
+  </nav>
+
+  <!-- QUEM É -->
+  <section class="secao" aria-labelledby="t-quem">
+    <div class="quem reveal">
+      <div>
+        <span class="eyebrow">Quem é</span>
+        <h2 class="titulo" id="t-quem">Jonas da <em>Prestação</em></h2>
+        <p class="lead">Vereador de Paulista, com um mandato de portas abertas: perto do povo, presente nos bairros e prestando contas de cada ação.</p>
+      </div>
+      <div class="bandeiras" aria-label="Bandeiras do mandato">
+        <span class="tag">🏥 Saúde pública</span>
+        <span class="tag">🐾 Causa animal</span>
+        <span class="tag">🛍️ Empreendedorismo local</span>
+        <span class="tag">📲 Transparência</span>
+        <span class="tag">🦐 Turismo e gastronomia</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- NOSSO TRABALHO -->
+  <section class="secao" id="trabalho" aria-labelledby="t-trab">
+    <span class="eyebrow">Prestação de contas</span>
+    <h2 class="titulo" id="t-trab">Nosso <em>trabalho</em></h2>
+    <p class="lead">Projetos e requerimentos de autoria do vereador na Câmara Municipal do Paulista.</p>
+
+    <div class="projetos">
+      <article class="proj reveal">
+        <span class="ico" aria-hidden="true">🐾</span>
+        <span class="num">Requerimento 254/2026</span>
+        <h3>Primeiro Hospital Veterinário Público de Paulista</h3>
+        <p>Atendimento veterinário gratuito, vacinação, castração e combate ao abandono de animais.</p>
+      </article>
+      <article class="proj reveal">
+        <span class="ico" aria-hidden="true">🐾</span>
+        <span class="num">Projeto de Lei 050/2026</span>
+        <h3>Cemitério Pet</h3>
+        <p>Um espaço público e digno para a despedida dos animais domésticos, com destino ambientalmente correto.</p>
+      </article>
+      <article class="proj reveal">
+        <span class="ico" aria-hidden="true">📲</span>
+        <span class="num">Projeto de Lei 61/2025</span>
+        <h3>Transparência nas filas da saúde</h3>
+        <p>Listas de espera por exames, especialistas e cirurgias divulgadas no site oficial e nas unidades de saúde.</p>
+      </article>
+      <article class="proj reveal">
+        <span class="ico" aria-hidden="true">🏥</span>
+        <span class="num">Requerimento 593/2025</span>
+        <h3>Policlínica na Região das Praias</h3>
+        <p>Mais especialidades médicas perto de quem mora no litoral de Paulista.</p>
+      </article>
+      <article class="proj reveal">
+        <span class="ico" aria-hidden="true">🦐</span>
+        <span class="num">Projeto de Lei 317/2025</span>
+        <h3>Rota Gastronômica do Litoral</h3>
+        <p>Do Janga a Maria Farinha: incentivo ao turismo e valorização da gastronomia local.</p>
+      </article>
+      <article class="proj reveal">
+        <span class="ico" aria-hidden="true">🛍️</span>
+        <span class="num">Projeto de Lei 298/2025</span>
+        <h3>Primeiro Negócio</h3>
+        <p>Capacitação e mentoria para jovens empreendedores, em parceria com universidades e o SEBRAE.</p>
+      </article>
+      <article class="proj reveal">
+        <span class="ico" aria-hidden="true">📍</span>
+        <span class="num">Projeto de Lei 297/2025</span>
+        <h3>Programa Compra Local</h3>
+        <p>Estímulo para que grandes empreendimentos contratem empresas e fornecedores de Paulista.</p>
+      </article>
+      <article class="proj reveal">
+        <span class="ico" aria-hidden="true">💬</span>
+        <span class="num">Sua voz no mandato</span>
+        <h3>Tem uma demanda no seu bairro?</h3>
+        <p>Mande para o gabinete pelo WhatsApp. A gente escuta, encaminha e dá retorno.</p>
+      </article>
+    </div>
+  </section>
+
+  <!-- REDES -->
+  <section class="secao redes" aria-labelledby="t-redes">
+    <span class="eyebrow">Nas redes</span>
+    <h2 class="titulo" id="t-redes">Nos <em>acompanhe</em></h2>
+    <p class="lead">Bastidores, ações nos bairros e as novidades do mandato.</p>
+    <div class="botoes">
+      <a class="btn zap" href="https://wa.me/5581995013954?text=Ol%C3%A1%2C%20Vereador%20Jonas%20da%20Presta%C3%A7%C3%A3o!%20Gostaria%20de%20falar%20sobre%20uma%20demanda%20do%20meu%20bairro." target="_blank" rel="noopener" data-track="whatsapp_gabinete">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.66 15l-1.3 4.76 4.88-1.28A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.18-1.15l-.3-.18-2.9.76.78-2.83-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.14c-.25-.12-1.46-.72-1.69-.8-.23-.08-.39-.12-.56.12-.16.25-.64.8-.79.97-.14.16-.29.18-.54.06a6.7 6.7 0 0 1-1.98-1.22 7.4 7.4 0 0 1-1.37-1.7c-.14-.25 0-.38.11-.5.11-.11.25-.29.37-.43.12-.15.16-.25.25-.41.08-.17.04-.31-.02-.44-.06-.12-.56-1.34-.76-1.84-.2-.48-.4-.41-.56-.42h-.47a.9.9 0 0 0-.66.31 2.76 2.76 0 0 0-.86 2.06 4.8 4.8 0 0 0 1 2.55 11 11 0 0 0 4.2 3.7c.59.26 1.05.41 1.4.52.6.19 1.13.16 1.56.1.48-.07 1.46-.6 1.67-1.18.2-.58.2-1.07.14-1.18-.06-.1-.22-.16-.47-.28z"/></svg>
+        Fale com o gabinete
+      </a>
+      <a class="btn" href="https://instagram.com/jonasdaprestacao" target="_blank" rel="noopener" data-track="instagram">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 7.3A4.7 4.7 0 1 0 16.7 12 4.7 4.7 0 0 0 12 7.3zm0 7.75A3.05 3.05 0 1 1 15.05 12 3.05 3.05 0 0 1 12 15.05zM17 5.9a1.1 1.1 0 1 0 1.1 1.1A1.1 1.1 0 0 0 17 5.9zM21.94 7.1a5.9 5.9 0 0 0-1.6-4.18A5.9 5.9 0 0 0 16.16 1.3C14.5 1.2 9.5 1.2 7.84 1.3A5.9 5.9 0 0 0 3.66 2.9 5.9 5.9 0 0 0 2.06 7.1c-.1 1.65-.1 6.65 0 8.3a5.9 5.9 0 0 0 1.6 4.18 5.9 5.9 0 0 0 4.18 1.6c1.66.1 6.66.1 8.32 0a5.9 5.9 0 0 0 4.18-1.6 5.9 5.9 0 0 0 1.6-4.18c.1-1.65.1-6.65 0-8.3zM19.8 17.2a3.37 3.37 0 0 1-1.9 1.9c-1.31.52-4.43.4-5.9.4s-4.59.11-5.9-.4a3.37 3.37 0 0 1-1.9-1.9c-.52-1.31-.4-4.43-.4-5.9s-.11-4.59.4-5.9a3.37 3.37 0 0 1 1.9-1.9c1.31-.52 4.43-.4 5.9-.4s4.59-.11 5.9.4a3.37 3.37 0 0 1 1.9 1.9c.52 1.31.4 4.43.4 5.9s.12 4.59-.4 5.9z"/></svg>
+        Instagram
+      </a>
+      <a class="btn" href="https://tiktok.com/@Jonasdaprestacao" target="_blank" rel="noopener" data-track="tiktok">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16.6 2h-3.3v13.2a2.9 2.9 0 1 1-2.9-2.9c.3 0 .6.05.88.13V9.07a6.2 6.2 0 1 0 5.32 6.13V8.6a7.9 7.9 0 0 0 4.4 1.33V6.6A4.4 4.4 0 0 1 16.6 2z"/></svg>
+        TikTok
+      </a>
+    </div>
+  </section>
+</main>
+
+<a class="flutuante" id="flutuante" href="https://wa.me/5581995013954?text=Ol%C3%A1%2C%20Vereador%20Jonas%20da%20Presta%C3%A7%C3%A3o!%20Gostaria%20de%20falar%20sobre%20uma%20demanda%20do%20meu%20bairro." target="_blank" rel="noopener" data-track="whatsapp_flutuante" aria-label="Fale com o gabinete pelo WhatsApp">
+  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.66 15l-1.3 4.76 4.88-1.28A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.18-1.150l-.3-.18-2.9.76.78-2.83-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.14c-.25-.12-1.46-.72-1.69-.8-.23-.08-.39-.12-.56.12-.16.25-.64.8-.79.97-.14.16-.29.18-.54.06a6.7 6.7 0 0 1-1.98-1.22 7.4 7.4 0 0 1-1.37-1.7c-.14-.25 0-.38.11-.5.11-.11.25-.29.37-.43.12-.15.16-.25.25-.41.08-.17.04-.31-.02-.44-.06-.12-.56-1.34-.76-1.84-.2-.48-.4-.41-.56-.42h-.47a.9.9 0 0 0-.66.31 2.76 2.76 0 0 0-.86 2.060 4.8 4.8 0 0 0 1 2.55 11 11 0 0 0 4.2 3.7c.59.26 1.05.41 1.4.52.6.19 1.13.16 1.56.1.48-.07 1.46-.6 1.67-1.18.2-.58.2-1.07.14-1.18-.06-.1-.22-.16-.47-.28z"/></svg>
+  <span>Fale com o gabinete</span>
+</a>
+
+<footer>
+  <a class="logo" href="#topo" aria-label="Voltar ao topo">
+    <span class="logo-mark" aria-hidden="true"><span class="ver">VEREADOR</span><span class="nome">Jonas</span><span class="sob">da prestação</span></span>
+  </a>
+  <small>© <span id="ano">2026</span> Vereador Jonas da Prestação · Câmara Municipal do Paulista · PE</small>
+</footer>
+
+<script>
+  document.getElementById('ano').textContent = new Date().getFullYear();
+
+  // Entrada suave dos blocos ao rolar
+  (function () {
+    var els = document.querySelectorAll('.reveal');
+    if (!('IntersectionObserver' in window)) { els.forEach(function (e) { e.classList.add('in'); }); return; }
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (en) { if (en.isIntersecting) { en.target.classList.add('in'); io.unobserve(en.target); } });
+    }, { rootMargin: '0px 0px -8% 0px' });
+    els.forEach(function (e) { io.observe(e); });
+  })();
+
+  // Botão flutuante do WhatsApp aparece depois do topo e some no rodapé
+  (function () {
+    var b = document.getElementById('flutuante');
+    function upd() {
+      var y = window.scrollY, h = document.documentElement.scrollHeight - window.innerHeight;
+      b.classList.toggle('on', y > window.innerHeight * 0.6 && y < h - 260);
+    }
+    window.addEventListener('scroll', upd, { passive: true }); upd();
+  })();
+
+  // Eventos de clique para Meta Pixel / GA4 (disparam só se estiverem instalados)
+  document.querySelectorAll('[data-track]').forEach(function (el) {
+    el.addEventListener('click', function () {
+      var nome = el.getAttribute('data-track');
+      try { if (window.fbq) fbq('trackCustom', 'CliqueLink', { link: nome }); } catch (e) {}
+      try { if (window.gtag) gtag('event', 'clique_link', { link: nome }); } catch (e) {}
+    });
+  });
+</script>
+</body>
+</html>
