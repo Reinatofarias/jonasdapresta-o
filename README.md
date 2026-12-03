@@ -20,7 +20,7 @@
 | Instagram / TikTok | @jonasdaprestacao |
 
 ## Animações
-Entrada do topo (portal → Jonas sobe → fotos), parallax no scroll, revelação dos blocos, faixa em movimento, inclinação 3D nos cards (só com mouse) e barra de leitura. Tudo em CSS/JS puro, sem bibliotecas. Quem usa "reduzir movimento" no celular vê a página estática.
+Entrada do topo (portal → Jonas sobe → fotos), parallax no scroll, revelação dos blocos, inclinação 3D nos cards (só com mouse) e barra de leitura. Tudo em CSS/JS puro, sem bibliotecas. Quem usa "reduzir movimento" no celular vê a página estática.
 
 ## Trocar uma capa
 Exporte em 1920×1080 ou 1600×900 (16:9), salve em `img/` com o mesmo nome e faça commit.
