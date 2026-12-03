@@ -1,0 +1,545 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Painel administrativo · Jonas da Prestação</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#001DB0">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="/fonts/anton.woff2" as="font" type="font/woff2" crossorigin>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.6/dist/chart.umd.min.js" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/html2pdf.js@0.10.2/dist/html2pdf.bundle.min.js" defer></script>
+<style>
+  @font-face{font-family:"Anton";src:url(/fonts/anton.woff2) format("woff2");font-display:swap}
+  @font-face{font-family:"Jakarta";src:url(/fonts/jakarta.woff2) format("woff2");font-weight:200 800;font-display:swap}
+  :root{--eletrico:#0909F8;--profundo:#001DB0;--ciano:#00BBFF;--amarelo:#FFF200;--vermelho:#F0170C;
+    --tinta:#0b1033;--cinza:#5b6280;--linha:#e4e7f2;--fundo:#f3f5fb;--verde:#0f9d58}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:"Jakarta",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--tinta);background:var(--fundo);line-height:1.45}
+  button,input,select{font:inherit}
+  .oculto{display:none!important}
+
+  /* login */
+  #login{min-height:100vh;display:grid;place-items:center;padding:24px;
+    background:linear-gradient(180deg,var(--eletrico),var(--profundo) 60%,#00127A)}
+  .caixa{width:100%;max-width:380px;background:#fff;border-radius:22px;padding:34px 28px;text-align:center;box-shadow:0 30px 60px -20px rgba(0,0,40,.6)}
+  .caixa .marca{background:var(--profundo);border-radius:14px;padding:16px;margin:-6px -4px 22px}
+  .caixa .marca img{width:160px;display:block;margin:0 auto}
+  .caixa h1{font-size:20px;font-weight:800}
+  .caixa p{color:var(--cinza);font-size:14px;margin:6px 0 20px}
+  .caixa input{width:100%;padding:14px 16px;border-radius:12px;border:2px solid var(--linha);font-size:16px}
+  .caixa input:focus{outline:none;border-color:var(--eletrico)}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:12px;padding:12px 18px;font-weight:800;cursor:pointer;text-decoration:none;white-space:nowrap}
+  .btn.pri{background:var(--eletrico);color:#fff}
+  .btn.ama{background:var(--amarelo);color:var(--profundo)}
+  .btn.sec{background:#fff;color:var(--profundo);border:2px solid var(--linha)}
+  .btn.ghost{background:transparent;color:#fff;border:2px solid rgba(255,255,255,.35)}
+  .caixa .btn{width:100%;margin-top:12px;padding:14px}
+  .erro{color:var(--vermelho);font-size:14px;margin-top:10px;min-height:20px}
+
+  /* topo do painel */
+  header.topo{background:linear-gradient(120deg,var(--eletrico),var(--profundo));color:#fff;padding:18px 24px}
+  .topo-in{max-width:1240px;margin:0 auto;display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+  .topo-in img{width:120px}
+  .topo-in .tit{flex:1;min-width:200px}
+  .topo-in .tit b{display:block;font-family:"Anton",Impact,sans-serif;font-weight:400;font-size:26px;letter-spacing:.01em;text-transform:uppercase;line-height:1}
+  .topo-in .tit span{font-size:13px;opacity:.85}
+  .acoes{display:flex;gap:10px;flex-wrap:wrap}
+
+  /* filtros */
+  .filtros{position:sticky;top:0;z-index:10;background:#fff;border-bottom:1px solid var(--linha);box-shadow:0 6px 18px -14px rgba(0,0,40,.4)}
+  .filtros-in{max-width:1240px;margin:0 auto;padding:12px 24px;display:flex;gap:10px 18px;align-items:center;flex-wrap:wrap}
+  .chips{display:flex;gap:6px;flex-wrap:wrap}
+  .chip{border:2px solid var(--linha);background:#fff;border-radius:999px;padding:7px 13px;font-weight:700;font-size:13px;cursor:pointer;color:var(--tinta)}
+  .chip.on{background:var(--profundo);border-color:var(--profundo);color:#fff}
+  .datas{display:flex;gap:6px;align-items:center;font-size:13px;color:var(--cinza)}
+  .datas input{border:2px solid var(--linha);border-radius:10px;padding:6px 8px}
+  .sel{display:flex;gap:6px;align-items:center;font-size:13px;color:var(--cinza)}
+  .sel select{border:2px solid var(--linha);border-radius:10px;padding:7px 10px;font-weight:700;color:var(--tinta)}
+  .chk{font-size:13px;color:var(--cinza);display:flex;gap:6px;align-items:center}
+
+  main{max-width:1240px;margin:0 auto;padding:22px 24px 60px}
+  .periodo{font-size:14px;color:var(--cinza);margin-bottom:16px}
+  .periodo b{color:var(--tinta)}
+  .aviso{background:#fff7d6;border:1px solid #f3d36b;color:#6a5300;border-radius:14px;padding:14px 16px;font-size:14px;margin-bottom:18px}
+
+  .kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+  .kpi{background:#fff;border-radius:18px;padding:18px;border:1px solid var(--linha);position:relative;overflow:hidden}
+  .kpi::before{content:"";position:absolute;left:0;top:0;bottom:0;width:5px;background:var(--eletrico)}
+  .kpi:nth-child(4n+2)::before{background:var(--ciano)}
+  .kpi:nth-child(4n+3)::before{background:var(--amarelo)}
+  .kpi:nth-child(4n+4)::before{background:var(--profundo)}
+  .kpi small{display:block;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--cinza)}
+  .kpi strong{display:block;font-family:"Anton",Impact,sans-serif;font-weight:400;font-size:38px;line-height:1.1;margin-top:6px;color:var(--profundo)}
+  .kpi .delta{font-size:12.5px;font-weight:700;margin-top:4px}
+  .delta.sobe{color:var(--verde)} .delta.desce{color:var(--vermelho)} .delta.igual{color:var(--cinza)}
+  .kpi .ajuda{font-size:12px;color:var(--cinza);margin-top:4px}
+
+  .grade{display:grid;grid-template-columns:repeat(12,1fr);gap:14px;margin-top:14px}
+  .bloco{background:#fff;border-radius:18px;border:1px solid var(--linha);padding:18px;grid-column:span 6;break-inside:avoid;page-break-inside:avoid}
+  .bloco.l12{grid-column:span 12}.bloco.l8{grid-column:span 8}.bloco.l4{grid-column:span 4}
+  .bloco h2{font-size:16px;font-weight:800;color:var(--profundo);display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+  .bloco h2 span{font-size:12px;font-weight:600;color:var(--cinza)}
+  .bloco .desc{font-size:12.5px;color:var(--cinza);margin:2px 0 12px}
+  .graf{position:relative;height:280px}
+  .graf.baixo{height:220px}
+  table{width:100%;border-collapse:collapse;font-size:13.5px}
+  th{text-align:left;font-size:11.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--cinza);font-weight:700;padding:8px 6px;border-bottom:2px solid var(--linha)}
+  td{padding:9px 6px;border-bottom:1px solid var(--linha)}
+  td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+  .barra{height:8px;border-radius:6px;background:var(--fundo);overflow:hidden;margin-top:5px}
+  .barra i{display:block;height:100%;background:linear-gradient(90deg,var(--eletrico),var(--ciano));border-radius:6px}
+  .vazio{color:var(--cinza);font-size:13.5px;padding:18px 0;text-align:center}
+  .calor{display:grid;grid-template-columns:44px repeat(24,1fr);gap:2px;font-size:10.5px}
+  .calor div{height:22px;border-radius:4px;display:grid;place-items:center;color:var(--cinza)}
+  .calor .c{background:#eef1fb}
+  .rol{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;text-align:center}
+  .rol div{background:var(--fundo);border-radius:14px;padding:14px 8px}
+  .rol b{display:block;font-family:"Anton",Impact,sans-serif;font-weight:400;font-size:28px;color:var(--profundo)}
+  .rol span{font-size:12px;color:var(--cinza)}
+  .rodape{margin-top:22px;font-size:12px;color:var(--cinza);text-align:center}
+
+  /* cabeçalho que só aparece no PDF */
+  .so-pdf{display:none}
+  .modo-pdf{width:1100px!important;max-width:none!important;padding:0 24px 24px!important;background:#fff}
+  .modo-pdf .so-pdf{display:flex}
+  .modo-pdf .kpi,.modo-pdf .bloco{border-color:#d9ddeb}
+  .capa-pdf{align-items:center;gap:18px;background:linear-gradient(120deg,var(--eletrico),var(--profundo));color:#fff;border-radius:0 0 18px 18px;padding:22px 24px;margin:0 -24px 18px}
+  .capa-pdf img{width:130px}
+  .capa-pdf b{display:block;font-family:"Anton",Impact,sans-serif;font-weight:400;font-size:28px;text-transform:uppercase;line-height:1}
+  .capa-pdf span{font-size:13px;opacity:.9}
+
+  @media (max-width:900px){
+    .kpis{grid-template-columns:repeat(2,1fr)}
+    .bloco,.bloco.l8,.bloco.l4{grid-column:span 12}
+    .kpi strong{font-size:30px}
+    .calor{font-size:8px}
+  }
+</style>
+</head>
+<body>
+
+<!-- LOGIN -->
+<section id="login">
+  <form class="caixa" id="form-login">
+    <div class="marca"><img src="/img/logo.webp" alt="Vereador Jonas da Prestação"></div>
+    <h1>Painel administrativo</h1>
+    <p>Acesso restrito. Digite a senha para ver os dados.</p>
+    <input type="password" id="senha" placeholder="Senha" autocomplete="current-password" required>
+    <button class="btn pri" type="submit">Entrar</button>
+    <div class="erro" id="erro-login"></div>
+  </form>
+</section>
+
+<!-- PAINEL -->
+<section id="painel" class="oculto">
+  <header class="topo">
+    <div class="topo-in">
+      <img src="/img/logo.webp" alt="Jonas da Prestação">
+      <div class="tit"><b>Painel de desempenho</b><span>Links úteis · www.jonasdaprestacao.com.br</span></div>
+      <div class="acoes">
+        <button class="btn ama" id="btn-pdf">Baixar relatório em PDF</button>
+        <button class="btn ghost" id="btn-csv">Exportar planilha (CSV)</button>
+        <button class="btn ghost" id="btn-sair">Sair</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="filtros">
+    <div class="filtros-in">
+      <div class="chips" id="presets">
+        <button class="chip" data-p="hoje">Hoje</button>
+        <button class="chip" data-p="ontem">Ontem</button>
+        <button class="chip" data-p="7d">7 dias</button>
+        <button class="chip on" data-p="30d">30 dias</button>
+        <button class="chip" data-p="semana">Esta semana</button>
+        <button class="chip" data-p="mes">Este mês</button>
+        <button class="chip" data-p="mesant">Mês passado</button>
+        <button class="chip" data-p="ano">Este ano</button>
+        <button class="chip" data-p="tudo">Desde o início</button>
+      </div>
+      <div class="datas"><input type="date" id="d-ini"> até <input type="date" id="d-fim"></div>
+      <label class="sel">Agrupar por
+        <select id="agrupar">
+          <option value="hora">Hora</option>
+          <option value="dia" selected>Dia</option>
+          <option value="semana">Semana</option>
+          <option value="mes">Mês</option>
+          <option value="ano">Ano</option>
+        </select>
+      </label>
+      <label class="chk"><input type="checkbox" id="internos"> incluir acessos da equipe</label>
+    </div>
+  </div>
+
+  <main id="relatorio">
+    <div class="capa-pdf so-pdf">
+      <img src="/img/logo.webp" alt="">
+      <div><b>Relatório de desempenho</b><span id="pdf-sub"></span></div>
+    </div>
+
+    <p class="periodo" id="periodo"></p>
+    <div class="aviso oculto" id="aviso"></div>
+
+    <div class="kpis" id="kpis"></div>
+
+    <div class="grade">
+      <div class="bloco l12">
+        <h2>Acessos e cliques ao longo do tempo <span id="lbl-agrupar"></span></h2>
+        <p class="desc">Pessoas que abriram a página e cliques nos links em cada período.</p>
+        <div class="graf"><canvas id="g-serie"></canvas></div>
+      </div>
+
+      <div class="bloco l8">
+        <h2>Cliques em cada link</h2>
+        <p class="desc">Total de cliques e quantas pessoas diferentes clicaram em cada botão.</p>
+        <div id="t-links"></div>
+      </div>
+      <div class="bloco l4">
+        <h2>Divisão dos cliques</h2>
+        <p class="desc">Participação de cada link no total.</p>
+        <div class="graf baixo"><canvas id="g-links"></canvas></div>
+      </div>
+
+      <div class="bloco l12">
+        <h2>Cliques por link ao longo do tempo</h2>
+        <p class="desc">Como cada link se comportou em cada período.</p>
+        <div class="graf"><canvas id="g-links-serie"></canvas></div>
+      </div>
+
+      <div class="bloco">
+        <h2>De onde vieram</h2>
+        <p class="desc">Canal que trouxe cada pessoa e quantos cliques ela gerou.</p>
+        <div id="t-origens"></div>
+      </div>
+      <div class="bloco">
+        <h2>Cidades</h2>
+        <p class="desc">Localização aproximada pela rede de internet (sem dado pessoal).</p>
+        <div id="t-cidades"></div>
+      </div>
+
+      <div class="bloco l4">
+        <h2>Aparelhos</h2>
+        <div class="graf baixo"><canvas id="g-disp"></canvas></div>
+      </div>
+      <div class="bloco l4">
+        <h2>Sistema</h2>
+        <div class="graf baixo"><canvas id="g-so"></canvas></div>
+      </div>
+      <div class="bloco l4">
+        <h2>Navegador / app</h2>
+        <div id="t-nav"></div>
+      </div>
+
+      <div class="bloco l8">
+        <h2>Dias e horários de maior acesso</h2>
+        <p class="desc">Quanto mais escuro, mais pessoas abriram a página naquele dia e hora. Útil para escolher o horário das postagens.</p>
+        <div id="calor"></div>
+      </div>
+      <div class="bloco l4">
+        <h2>Até onde rolaram a página</h2>
+        <p class="desc">Percentual das visitas que chegou a cada ponto.</p>
+        <div id="rolagem"></div>
+      </div>
+
+      <div class="bloco l12 oculto" id="b-campanhas">
+        <h2>Campanhas (links com UTM)</h2>
+        <p class="desc">Acessos que vieram de links marcados com utm_campaign.</p>
+        <div id="t-campanhas"></div>
+      </div>
+    </div>
+
+    <p class="rodape" id="rodape"></p>
+  </main>
+</section>
+
+<script>
+(function () {
+  // os acessos feitos deste navegador não entram nos números do site
+  try { localStorage.setItem('jp_interno', '1'); } catch (e) {}
+
+  var $ = function (s) { return document.querySelector(s); };
+  var NOMES = {
+    grupo_time_do_jonas: 'Grupo #TimeDoJonas (WhatsApp)',
+    grupo_jonas_pelos_pets: 'Grupo Jonas pelos Pets (WhatsApp)',
+    central_do_mandato: 'Central do Mandato (Beacons)',
+    whatsapp_gabinete: 'WhatsApp do gabinete (ícone)',
+    whatsapp_flutuante: 'WhatsApp do gabinete (botão flutuante)',
+    instagram: 'Instagram',
+    tiktok: 'TikTok'
+  };
+  var CORES = ['#0909F8', '#00BBFF', '#F0170C', '#001DB0', '#FFC400', '#7A5CFF', '#0F9D58', '#FF7A00'];
+  var DIAS = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
+  var nome = function (a) { return NOMES[a] || a || '(sem nome)'; };
+  var fmt = function (n) { return (Math.round(+n || 0)).toLocaleString('pt-BR'); };
+  var pct = function (a, b) { return b ? Math.round((a / b) * 1000) / 10 : 0; };
+  var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
+  var graficos = {};
+  var ultimo = null;
+
+  // ---------- login ----------
+  $('#form-login').addEventListener('submit', function (e) {
+    e.preventDefault();
+    $('#erro-login').textContent = '';
+    fetch('/api/painel/entrar', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ senha: $('#senha').value }) })
+      .then(function (r) { return r.json().then(function (j) { return { ok: r.ok, j: j }; }); })
+      .then(function (x) { if (x.ok) abrirPainel(); else $('#erro-login').textContent = x.j.erro || 'Não foi possível entrar.'; })
+      .catch(function () { $('#erro-login').textContent = 'Falha de conexão.'; });
+  });
+  $('#btn-sair').addEventListener('click', function () { fetch('/api/painel/sair', { method: 'POST' }).then(function () { location.reload(); }); });
+
+  function abrirPainel() { $('#login').classList.add('oculto'); $('#painel').classList.remove('oculto'); carregar(); }
+
+  // ---------- período ----------
+  function d0(d) { var x = new Date(d); x.setHours(0, 0, 0, 0); return x; }
+  function addD(d, n) { var x = new Date(d); x.setDate(x.getDate() + n); return x; }
+  function isoDia(d) { return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
+  var periodo = { p: '30d' };
+  function intervalo(p) {
+    var hoje = d0(new Date()), amanha = addD(hoje, 1);
+    switch (p) {
+      case 'hoje': return [hoje, amanha, 'hora'];
+      case 'ontem': return [addD(hoje, -1), hoje, 'hora'];
+      case '7d': return [addD(hoje, -6), amanha, 'dia'];
+      case '30d': return [addD(hoje, -29), amanha, 'dia'];
+      case 'semana': var dw = (hoje.getDay() + 6) % 7; return [addD(hoje, -dw), amanha, 'dia'];
+      case 'mes': return [new Date(hoje.getFullYear(), hoje.getMonth(), 1), amanha, 'dia'];
+      case 'mesant': return [new Date(hoje.getFullYear(), hoje.getMonth() - 1, 1), new Date(hoje.getFullYear(), hoje.getMonth(), 1), 'dia'];
+      case 'ano': return [new Date(hoje.getFullYear(), 0, 1), amanha, 'mes'];
+      case 'tudo': return [new Date(2026, 11, 1), amanha, 'mes'];
+    }
+  }
+  function aplicarPreset(p) {
+    var r = intervalo(p); periodo = { p: p, ini: r[0], fim: r[1] };
+    $('#d-ini').value = isoDia(r[0]); $('#d-fim').value = isoDia(addD(r[1], -1)); $('#agrupar').value = r[2];
+    document.querySelectorAll('#presets .chip').forEach(function (c) { c.classList.toggle('on', c.dataset.p === p); });
+  }
+  document.querySelectorAll('#presets .chip').forEach(function (c) { c.addEventListener('click', function () { aplicarPreset(c.dataset.p); carregar(); }); });
+  ['#d-ini', '#d-fim'].forEach(function (s) {
+    $(s).addEventListener('change', function () {
+      if (!$('#d-ini').value || !$('#d-fim').value) return;
+      var a = new Date($('#d-ini').value + 'T00:00:00'), b = addD(new Date($('#d-fim').value + 'T00:00:00'), 1);
+      if (b <= a) return;
+      periodo = { p: 'custom', ini: a, fim: b };
+      document.querySelectorAll('#presets .chip').forEach(function (c) { c.classList.remove('on'); });
+      carregar();
+    });
+  });
+  $('#agrupar').addEventListener('change', carregar);
+  $('#internos').addEventListener('change', carregar);
+  aplicarPreset('30d');
+
+  // ---------- carregar ----------
+  function carregar() {
+    var u = '/api/painel/dados?ini=' + encodeURIComponent(periodo.ini.toISOString()) + '&fim=' + encodeURIComponent(periodo.fim.toISOString()) +
+      '&agrupar=' + $('#agrupar').value + '&internos=' + ($('#internos').checked ? 1 : 0);
+    $('#periodo').innerHTML = 'Período: <b>' + periodo.ini.toLocaleDateString('pt-BR') + '</b> a <b>' + addD(periodo.fim, -1).toLocaleDateString('pt-BR') + '</b> · comparado com os ' +
+      Math.round((periodo.fim - periodo.ini) / 864e5) + ' dias anteriores';
+    fetch(u, { credentials: 'same-origin' }).then(function (r) {
+      if (r.status === 401) { $('#painel').classList.add('oculto'); $('#login').classList.remove('oculto'); throw 0; }
+      return r.json();
+    }).then(function (d) {
+      if (d.semBanco) { aviso('O banco de dados ainda não está conectado ao projeto. Os números aparecem assim que ele estiver ligado.'); return; }
+      if (d.erro) { aviso(d.erro); return; }
+      aviso(''); ultimo = d; desenhar(d);
+    }).catch(function (e) { if (e !== 0) aviso('Não foi possível carregar os dados agora.'); });
+  }
+  function aviso(t) { var a = $('#aviso'); a.textContent = t; a.classList.toggle('oculto', !t); }
+
+  // ---------- desenhar ----------
+  function delta(atual, ant) {
+    atual = +atual || 0; ant = +ant || 0;
+    if (!ant && !atual) return '<div class="delta igual">sem dados no período anterior</div>';
+    if (!ant) return '<div class="delta sobe">▲ novo em relação ao período anterior</div>';
+    var v = Math.round(((atual - ant) / ant) * 1000) / 10;
+    var cls = v > 0 ? 'sobe' : v < 0 ? 'desce' : 'igual';
+    return '<div class="delta ' + cls + '">' + (v > 0 ? '▲ +' : v < 0 ? '▼ ' : '') + v.toLocaleString('pt-BR') + '% vs. período anterior</div>';
+  }
+  function tempo(s) { s = +s || 0; var m = Math.floor(s / 60); return m ? m + 'min ' + String(s % 60).padStart(2, '0') + 's' : s + 's'; }
+
+  function desenhar(d) {
+    var r = d.resumo || {}, a = d.anterior || {};
+    var taxa = pct(r.visitas_com_clique, r.visitas), taxaA = pct(a.visitas_com_clique, a.visitas);
+    var kp = [
+      ['Pessoas que acessaram', fmt(r.visitantes), delta(r.visitantes, a.visitantes), 'visitantes únicos'],
+      ['Visitas', fmt(r.visitas), delta(r.visitas, a.visitas), 'vezes que a página foi aberta'],
+      ['Cliques nos links', fmt(r.cliques), delta(r.cliques, a.cliques), 'somando todos os botões'],
+      ['Pessoas que clicaram', fmt(r.pessoas_clicaram), delta(r.pessoas_clicaram, a.pessoas_clicaram), 'clicaram em pelo menos um link'],
+      ['Taxa de clique', taxa.toLocaleString('pt-BR') + '%', delta(taxa, taxaA), 'visitas que terminaram em clique'],
+      ['Tempo médio na página', tempo(r.tempo_medio), delta(r.tempo_medio, a.tempo_medio), 'por visita'],
+      ['Novas pessoas', fmt(r.novos), delta(r.novos, a.novos), 'primeira vez na página'],
+      ['Visualizações', fmt(r.visualizacoes), delta(r.visualizacoes, a.visualizacoes), 'total de carregamentos']
+    ];
+    $('#kpis').innerHTML = kp.map(function (k) { return '<div class="kpi"><small>' + k[0] + '</small><strong>' + k[1] + '</strong>' + k[2] + '<div class="ajuda">' + k[3] + '</div></div>'; }).join('');
+
+    // série com períodos vazios preenchidos
+    var unidade = $('#agrupar').value;
+    $('#lbl-agrupar').textContent = 'por ' + { hora: 'hora', dia: 'dia', semana: 'semana', mes: 'mês', ano: 'ano' }[unidade];
+    var chaves = gerarChaves(periodo.ini, periodo.fim, unidade);
+    var mapa = {}; (d.serie || []).forEach(function (s) { mapa[chave(s.p, unidade)] = s; });
+    var rot = chaves.map(function (k) { return rotulo(k, unidade); });
+    grafico('g-serie', 'line', {
+      labels: rot,
+      datasets: [
+        { label: 'Pessoas que acessaram', data: chaves.map(function (k) { return +(mapa[k] || {}).visitantes || 0; }), borderColor: '#0909F8', backgroundColor: 'rgba(9,9,248,.12)', fill: true, tension: .3 },
+        { label: 'Cliques nos links', data: chaves.map(function (k) { return +(mapa[k] || {}).cliques || 0; }), borderColor: '#F0170C', backgroundColor: 'rgba(240,23,12,.08)', fill: true, tension: .3 }
+      ]
+    });
+
+    // links
+    var links = d.links || [], totalC = links.reduce(function (s, l) { return s + (+l.cliques); }, 0);
+    var maxC = links.length ? +links[0].cliques : 1;
+    $('#t-links').innerHTML = links.length ? '<table><tr><th>Link</th><th class="n">Cliques</th><th class="n">Pessoas</th><th class="n">% do total</th></tr>' +
+      links.map(function (l) { return '<tr><td>' + esc(nome(l.alvo)) + '<div class="barra"><i style="width:' + pct(+l.cliques, maxC) + '%"></i></div></td><td class="n">' + fmt(l.cliques) + '</td><td class="n">' + fmt(l.pessoas) + '</td><td class="n">' + pct(+l.cliques, totalC).toLocaleString('pt-BR') + '%</td></tr>'; }).join('') +
+      '</table>' : '<div class="vazio">Nenhum clique no período.</div>';
+    grafico('g-links', 'doughnut', {
+      labels: links.map(function (l) { return nome(l.alvo); }),
+      datasets: [{ data: links.map(function (l) { return +l.cliques; }), backgroundColor: CORES }]
+    }, { plugins: { legend: { position: 'bottom', labels: { boxWidth: 10, font: { size: 10 } } } } });
+
+    var alvos = links.map(function (l) { return l.alvo; });
+    var ms = {}; (d.linksSerie || []).forEach(function (s) { ms[chave(s.p, unidade) + '|' + s.alvo] = +s.cliques; });
+    grafico('g-links-serie', 'bar', {
+      labels: rot,
+      datasets: alvos.map(function (al, i) { return { label: nome(al), data: chaves.map(function (k) { return ms[k + '|' + al] || 0; }), backgroundColor: CORES[i % CORES.length] }; })
+    }, { scales: { x: { stacked: true }, y: { stacked: true, beginAtZero: true, ticks: { precision: 0 } } } });
+
+    // origens
+    var or = d.origens || [], totV = or.reduce(function (s, o) { return s + (+o.visitantes); }, 0);
+    $('#t-origens').innerHTML = or.length ? '<table><tr><th>Canal</th><th class="n">Pessoas</th><th class="n">%</th><th class="n">Cliques</th></tr>' +
+      or.map(function (o) { return '<tr><td>' + esc(o.origem) + '</td><td class="n">' + fmt(o.visitantes) + '</td><td class="n">' + pct(+o.visitantes, totV).toLocaleString('pt-BR') + '%</td><td class="n">' + fmt(o.cliques) + '</td></tr>'; }).join('') + '</table>'
+      : '<div class="vazio">Sem acessos no período.</div>';
+
+    // cidades
+    var ci = d.cidades || [], totCi = ci.reduce(function (s, c) { return s + (+c.visitantes); }, 0);
+    $('#t-cidades').innerHTML = ci.length ? '<table><tr><th>Cidade</th><th class="n">Pessoas</th><th class="n">%</th></tr>' +
+      ci.map(function (c) { return '<tr><td>' + esc(c.cidade) + (c.estado ? ' <span style="color:#5b6280">· ' + esc(c.estado) + '</span>' : '') + '</td><td class="n">' + fmt(c.visitantes) + '</td><td class="n">' + pct(+c.visitantes, totCi).toLocaleString('pt-BR') + '%</td></tr>'; }).join('') + '</table>'
+      : '<div class="vazio">Sem acessos no período.</div>';
+
+    var pizza = function (id, arr) {
+      grafico(id, 'doughnut', { labels: arr.map(function (x) { return x.nome; }), datasets: [{ data: arr.map(function (x) { return +x.visitantes; }), backgroundColor: CORES }] },
+        { plugins: { legend: { position: 'bottom', labels: { boxWidth: 10, font: { size: 11 } } } } });
+    };
+    pizza('g-disp', d.dispositivos || []); pizza('g-so', d.sistemas || []);
+    var nv = d.navegadores || [], totN = nv.reduce(function (s, x) { return s + (+x.visitantes); }, 0);
+    $('#t-nav').innerHTML = nv.length ? '<table>' + nv.map(function (x) { return '<tr><td>' + esc(x.nome) + '</td><td class="n">' + fmt(x.visitantes) + '</td><td class="n">' + pct(+x.visitantes, totN).toLocaleString('pt-BR') + '%</td></tr>'; }).join('') + '</table>' : '<div class="vazio">—</div>';
+
+    // mapa de calor
+    var hm = {}, mx = 0; (d.horas || []).forEach(function (h) { hm[h.dia + '-' + h.hora] = +h.n; mx = Math.max(mx, +h.n); });
+    var html = '<div class="calor"><div></div>';
+    for (var h = 0; h < 24; h++) html += '<div>' + (h % 3 === 0 ? h + 'h' : '') + '</div>';
+    [1, 2, 3, 4, 5, 6, 0].forEach(function (dia) {
+      html += '<div style="justify-content:start;font-weight:700">' + DIAS[dia] + '</div>';
+      for (var h2 = 0; h2 < 24; h2++) {
+        var n = hm[dia + '-' + h2] || 0, op = mx ? n / mx : 0;
+        html += '<div class="c" title="' + DIAS[dia] + ' ' + h2 + 'h: ' + n + ' visualizações" style="background:' + (n ? 'rgba(9,9,248,' + (0.12 + op * 0.88).toFixed(2) + ')' : '#eef1fb') + ';color:' + (op > .5 ? '#fff' : '#5b6280') + '">' + (n || '') + '</div>';
+      }
+    });
+    $('#calor').innerHTML = html + '</div>';
+
+    var ro = d.rolagem || { sessoes: 0, faixas: {} };
+    $('#rolagem').innerHTML = ro.sessoes ? '<div class="rol">' + [25, 50, 75, 100].map(function (f) {
+      return '<div><b>' + pct(ro.faixas[f], ro.sessoes).toLocaleString('pt-BR') + '%</b><span>' + (f === 100 ? 'até o fim' : 'até ' + f + '%') + '</span></div>';
+    }).join('') + '</div>' : '<div class="vazio">Sem dados de rolagem ainda.</div>';
+
+    var ca = d.campanhas || [];
+    $('#b-campanhas').classList.toggle('oculto', !ca.length);
+    $('#t-campanhas').innerHTML = '<table><tr><th>Campanha</th><th>Fonte</th><th class="n">Pessoas</th><th class="n">Cliques</th></tr>' +
+      ca.map(function (c) { return '<tr><td>' + esc(c.campanha) + '</td><td>' + esc(c.fonte) + '</td><td class="n">' + fmt(c.visitantes) + '</td><td class="n">' + fmt(c.cliques) + '</td></tr>'; }).join('') + '</table>';
+
+    $('#rodape').textContent = 'Medição própria da página, sem cookies e sem dados pessoais. Acessos de robôs e da equipe ficam de fora. ' +
+      (d.primeiroEvento ? 'Dados coletados desde ' + new Date(d.primeiroEvento).toLocaleDateString('pt-BR') + '. ' : '') +
+      'Gerado em ' + new Date().toLocaleString('pt-BR') + '.';
+  }
+
+  // ---------- helpers de período ----------
+  function chave(p, u) {
+    var s = String(p).replace(' ', 'T');
+    if (u === 'hora') return s.slice(0, 13);
+    if (u === 'mes') return s.slice(0, 7);
+    if (u === 'ano') return s.slice(0, 4);
+    return s.slice(0, 10);
+  }
+  function gerarChaves(ini, fim, u) {
+    var out = [], d = new Date(ini), lim = 400;
+    if (u === 'semana') { d = d0(d); d = addD(d, -((d.getDay() + 6) % 7)); }
+    if (u === 'mes') d = new Date(d.getFullYear(), d.getMonth(), 1);
+    if (u === 'ano') d = new Date(d.getFullYear(), 0, 1);
+    while (d < fim && lim--) {
+      var k = isoDia(d);
+      if (u === 'hora') { out.push(k + 'T' + String(d.getHours()).padStart(2, '0')); d = new Date(d.getTime() + 36e5); }
+      else if (u === 'dia') { out.push(k); d = addD(d, 1); }
+      else if (u === 'semana') { out.push(k); d = addD(d, 7); }
+      else if (u === 'mes') { out.push(k.slice(0, 7)); d = new Date(d.getFullYear(), d.getMonth() + 1, 1); }
+      else { out.push(k.slice(0, 4)); d = new Date(d.getFullYear() + 1, 0, 1); }
+    }
+    return out;
+  }
+  var MESES = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
+  function rotulo(k, u) {
+    if (u === 'hora') return k.slice(8, 10) + '/' + k.slice(5, 7) + ' ' + k.slice(11, 13) + 'h';
+    if (u === 'dia') return k.slice(8, 10) + '/' + k.slice(5, 7);
+    if (u === 'semana') return 'sem. ' + k.slice(8, 10) + '/' + k.slice(5, 7);
+    if (u === 'mes') return MESES[+k.slice(5, 7) - 1] + '/' + k.slice(2, 4);
+    return k;
+  }
+
+  function grafico(id, tipo, dados, extra) {
+    if (!window.Chart) return setTimeout(function () { grafico(id, tipo, dados, extra); }, 150);
+    if (graficos[id]) graficos[id].destroy();
+    var op = { responsive: true, maintainAspectRatio: false, animation: { duration: 400 },
+      plugins: { legend: { labels: { font: { family: 'Jakarta' } } } } };
+    if (tipo !== 'doughnut') op.scales = { y: { beginAtZero: true, ticks: { precision: 0 } } };
+    if (extra) for (var k in extra) op[k] = extra[k];
+    graficos[id] = new Chart(document.getElementById(id), { type: tipo, data: dados, options: op });
+  }
+
+  // ---------- exportar ----------
+  $('#btn-pdf').addEventListener('click', function () {
+    if (!window.html2pdf || !ultimo) return;
+    var el = $('#relatorio'), btn = $('#btn-pdf'), txt = btn.textContent;
+    btn.textContent = 'Gerando PDF…'; btn.disabled = true;
+    $('#pdf-sub').textContent = 'Links úteis do Vereador Jonas da Prestação · ' + $('#periodo').textContent.replace('Período: ', '');
+    el.classList.add('modo-pdf');
+    Object.keys(graficos).forEach(function (k) { graficos[k].resize(); });
+    setTimeout(function () {
+      var nomeArq = 'Relatorio Jonas da Prestacao ' + isoDia(periodo.ini) + ' a ' + isoDia(addD(periodo.fim, -1)) + '.pdf';
+      html2pdf().set({
+        margin: [8, 8, 10, 8], filename: nomeArq, image: { type: 'jpeg', quality: 0.95 },
+        html2canvas: { scale: 2, useCORS: true, backgroundColor: '#ffffff' },
+        jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' },
+        pagebreak: { mode: ['css', 'legacy'], avoid: ['.bloco', '.kpis'] }
+      }).from(el).save().then(fim, fim);
+    }, 350);
+    function fim() { el.classList.remove('modo-pdf'); Object.keys(graficos).forEach(function (k) { graficos[k].resize(); }); btn.textContent = txt; btn.disabled = false; }
+  });
+
+  $('#btn-csv').addEventListener('click', function () {
+    if (!ultimo) return;
+    var d = ultimo, r = d.resumo || {}, L = [];
+    var q = function (v) { v = String(v == null ? '' : v); return /[;"\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; };
+    var linha = function (arr) { L.push(arr.map(q).join(';')); };
+    linha(['Relatório', 'Links úteis - Vereador Jonas da Prestação']);
+    linha(['Período', isoDia(periodo.ini) + ' a ' + isoDia(addD(periodo.fim, -1))]); linha([]);
+    linha(['Indicador', 'Valor']);
+    [['Pessoas que acessaram', r.visitantes], ['Visitas', r.visitas], ['Visualizações', r.visualizacoes], ['Cliques nos links', r.cliques],
+      ['Pessoas que clicaram', r.pessoas_clicaram], ['Taxa de clique (%)', pct(r.visitas_com_clique, r.visitas)], ['Tempo médio (s)', r.tempo_medio], ['Novas pessoas', r.novos]]
+      .forEach(linha);
+    linha([]); linha(['Link', 'Cliques', 'Pessoas']); (d.links || []).forEach(function (l) { linha([nome(l.alvo), l.cliques, l.pessoas]); });
+    linha([]); linha(['Canal', 'Pessoas', 'Cliques']); (d.origens || []).forEach(function (o) { linha([o.origem, o.visitantes, o.cliques]); });
+    linha([]); linha(['Cidade', 'Estado', 'Pessoas']); (d.cidades || []).forEach(function (c) { linha([c.cidade, c.estado, c.visitantes]); });
+    linha([]); linha(['Período', 'Pessoas', 'Visualizações', 'Cliques']); (d.serie || []).forEach(function (s) { linha([chave(s.p, $('#agrupar').value), s.visitantes, s.visualizacoes, s.cliques]); });
+    var blob = new Blob(['﻿' + L.join('\n')], { type: 'text/csv;charset=utf-8' });
+    var a = document.createElement('a'); a.href = URL.createObjectURL(blob);
+    a.download = 'Dados Jonas da Prestacao ' + isoDia(periodo.ini) + ' a ' + isoDia(addD(periodo.fim, -1)) + '.csv';
+    document.body.appendChild(a); a.click(); a.remove();
+  });
+
+  // já logado? tenta carregar direto
+  fetch('/api/painel/dados?ini=' + new Date(Date.now() - 864e5).toISOString() + '&fim=' + new Date().toISOString(), { credentials: 'same-origin' })
+    .then(function (r) { if (r.status !== 401) abrirPainel(); });
+})();
+</script>
+</body>
+</html>

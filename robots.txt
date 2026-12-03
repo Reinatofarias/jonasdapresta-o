@@ -1,4 +1,6 @@
 User-agent: *
 Allow: /
+Disallow: /painel-administrativo
+Disallow: /api/
 
 Sitemap: https://www.jonasdaprestacao.com.br/sitemap.xml
