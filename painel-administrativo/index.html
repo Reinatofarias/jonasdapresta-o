@@ -3,118 +3,156 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Painel administrativo · Jonas da Prestação</title>
+<title>Painel de desempenho · Jonas da Prestação</title>
 <meta name="robots" content="noindex, nofollow">
-<meta name="theme-color" content="#001DB0">
+<meta name="theme-color" content="#ffffff">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
-<link rel="preload" href="/fonts/anton.woff2" as="font" type="font/woff2" crossorigin>
-<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.6/dist/chart.umd.min.js" defer></script>
-<script src="https://cdn.jsdelivr.net/npm/html2pdf.js@0.10.2/dist/html2pdf.bundle.min.js" defer></script>
+<link rel="preload" href="/fonts/jakarta.woff2" as="font" type="font/woff2" crossorigin>
+<script src="/painel-administrativo/vendor/chart.umd.js" defer></script>
 <style>
-  @font-face{font-family:"Anton";src:url(/fonts/anton.woff2) format("woff2");font-display:swap}
   @font-face{font-family:"Jakarta";src:url(/fonts/jakarta.woff2) format("woff2");font-weight:200 800;font-display:swap}
-  :root{--eletrico:#0909F8;--profundo:#001DB0;--ciano:#00BBFF;--amarelo:#FFF200;--vermelho:#F0170C;
-    --tinta:#0b1033;--cinza:#5b6280;--linha:#e4e7f2;--fundo:#f3f5fb;--verde:#0f9d58}
+  :root{
+    /* marca (usada só como acento) */
+    --marca:#0909F8; --marca-escura:#001DB0; --marca-clara:#EEF0FF; --amarelo:#FFF200;
+    /* neutros para leitura */
+    --texto:#111827; --texto-2:#4B5563; --texto-3:#6B7280;
+    --linha:#E5E7EB; --linha-2:#F1F3F7; --fundo:#F6F7FB; --cartao:#FFFFFF;
+    /* estado */
+    --sobe:#067647; --sobe-bg:#ECFDF3; --desce:#B42318; --desce-bg:#FEF3F2;
+    --raio:14px;
+  }
   *{box-sizing:border-box;margin:0;padding:0}
-  body{font-family:"Jakarta",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--tinta);background:var(--fundo);line-height:1.45}
-  button,input,select{font:inherit}
+  body{font-family:"Jakarta",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--texto);background:var(--fundo);
+    font-size:15px;line-height:1.5;-webkit-font-smoothing:antialiased}
+  button,input,select{font:inherit;color:inherit}
   .oculto{display:none!important}
+  .num{font-variant-numeric:tabular-nums}
 
-  /* login */
-  #login{min-height:100vh;display:grid;place-items:center;padding:24px;
-    background:linear-gradient(180deg,var(--eletrico),var(--profundo) 60%,#00127A)}
-  .caixa{width:100%;max-width:380px;background:#fff;border-radius:22px;padding:34px 28px;text-align:center;box-shadow:0 30px 60px -20px rgba(0,0,40,.6)}
-  .caixa .marca{background:var(--profundo);border-radius:14px;padding:16px;margin:-6px -4px 22px}
-  .caixa .marca img{width:160px;display:block;margin:0 auto}
-  .caixa h1{font-size:20px;font-weight:800}
-  .caixa p{color:var(--cinza);font-size:14px;margin:6px 0 20px}
-  .caixa input{width:100%;padding:14px 16px;border-radius:12px;border:2px solid var(--linha);font-size:16px}
-  .caixa input:focus{outline:none;border-color:var(--eletrico)}
-  .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:12px;padding:12px 18px;font-weight:800;cursor:pointer;text-decoration:none;white-space:nowrap}
-  .btn.pri{background:var(--eletrico);color:#fff}
-  .btn.ama{background:var(--amarelo);color:var(--profundo)}
-  .btn.sec{background:#fff;color:var(--profundo);border:2px solid var(--linha)}
-  .btn.ghost{background:transparent;color:#fff;border:2px solid rgba(255,255,255,.35)}
-  .caixa .btn{width:100%;margin-top:12px;padding:14px}
-  .erro{color:var(--vermelho);font-size:14px;margin-top:10px;min-height:20px}
+  /* ---------- login ---------- */
+  #login{min-height:100vh;display:grid;place-items:center;padding:24px;background:var(--fundo)}
+  .caixa{width:100%;max-width:360px;background:var(--cartao);border:1px solid var(--linha);border-radius:18px;padding:32px 28px;box-shadow:0 12px 32px -16px rgba(17,24,39,.18)}
+  .logo-chip{display:inline-flex;background:var(--marca-escura);border-radius:10px;padding:8px 12px}
+  .logo-chip img{height:30px;width:auto;display:block}
+  .caixa h1{font-size:20px;font-weight:800;margin-top:20px}
+  .caixa p{color:var(--texto-2);font-size:14px;margin:4px 0 18px}
+  .caixa label{font-size:13px;font-weight:700;color:var(--texto-2)}
+  .caixa input{width:100%;margin-top:6px;padding:12px 14px;border-radius:10px;border:1px solid #D1D5DB;font-size:16px;background:#fff}
+  .caixa input:focus{outline:none;border-color:var(--marca);box-shadow:0 0 0 3px rgba(9,9,248,.15)}
+  .erro{color:var(--desce);font-size:14px;margin-top:10px;min-height:20px}
 
-  /* topo do painel */
-  header.topo{background:linear-gradient(120deg,var(--eletrico),var(--profundo));color:#fff;padding:18px 24px}
-  .topo-in{max-width:1240px;margin:0 auto;display:flex;align-items:center;gap:18px;flex-wrap:wrap}
-  .topo-in img{width:120px}
-  .topo-in .tit{flex:1;min-width:200px}
-  .topo-in .tit b{display:block;font-family:"Anton",Impact,sans-serif;font-weight:400;font-size:26px;letter-spacing:.01em;text-transform:uppercase;line-height:1}
-  .topo-in .tit span{font-size:13px;opacity:.85}
-  .acoes{display:flex;gap:10px;flex-wrap:wrap}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border-radius:10px;padding:10px 16px;font-weight:700;font-size:14px;
+    cursor:pointer;text-decoration:none;white-space:nowrap;border:1px solid transparent;transition:background .15s ease,border-color .15s ease}
+  .btn svg{width:16px;height:16px}
+  .btn.pri{background:var(--marca);color:#fff}
+  .btn.pri:hover{background:#0707d0}
+  .btn.sec{background:#fff;border-color:#D1D5DB;color:var(--texto)}
+  .btn.sec:hover{border-color:#9CA3AF}
+  .btn.txt{background:transparent;color:var(--texto-2)}
+  .btn.txt:hover{color:var(--texto)}
+  .btn[disabled]{opacity:.6;cursor:progress}
+  .caixa .btn{width:100%;margin-top:14px;padding:12px}
+  :focus-visible{outline:2px solid var(--marca);outline-offset:2px}
 
-  /* filtros */
-  .filtros{position:sticky;top:0;z-index:10;background:#fff;border-bottom:1px solid var(--linha);box-shadow:0 6px 18px -14px rgba(0,0,40,.4)}
-  .filtros-in{max-width:1240px;margin:0 auto;padding:12px 24px;display:flex;gap:10px 18px;align-items:center;flex-wrap:wrap}
-  .chips{display:flex;gap:6px;flex-wrap:wrap}
-  .chip{border:2px solid var(--linha);background:#fff;border-radius:999px;padding:7px 13px;font-weight:700;font-size:13px;cursor:pointer;color:var(--tinta)}
-  .chip.on{background:var(--profundo);border-color:var(--profundo);color:#fff}
-  .datas{display:flex;gap:6px;align-items:center;font-size:13px;color:var(--cinza)}
-  .datas input{border:2px solid var(--linha);border-radius:10px;padding:6px 8px}
-  .sel{display:flex;gap:6px;align-items:center;font-size:13px;color:var(--cinza)}
-  .sel select{border:2px solid var(--linha);border-radius:10px;padding:7px 10px;font-weight:700;color:var(--tinta)}
-  .chk{font-size:13px;color:var(--cinza);display:flex;gap:6px;align-items:center}
+  /* ---------- topo ---------- */
+  .topo{background:#fff;border-bottom:1px solid var(--linha)}
+  .topo-in{max-width:1200px;margin:0 auto;padding:14px 24px;display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+  .topo .tit{flex:1;min-width:180px}
+  .topo .tit h1{font-size:18px;font-weight:800;line-height:1.2}
+  .topo .tit span{font-size:13px;color:var(--texto-3)}
+  .acoes{display:flex;gap:8px;flex-wrap:wrap}
 
-  main{max-width:1240px;margin:0 auto;padding:22px 24px 60px}
-  .periodo{font-size:14px;color:var(--cinza);margin-bottom:16px}
-  .periodo b{color:var(--tinta)}
-  .aviso{background:#fff7d6;border:1px solid #f3d36b;color:#6a5300;border-radius:14px;padding:14px 16px;font-size:14px;margin-bottom:18px}
+  /* ---------- filtros ---------- */
+  .filtros{position:sticky;top:0;z-index:10;background:rgba(246,247,251,.92);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-bottom:1px solid var(--linha)}
+  .filtros-in{max-width:1200px;margin:0 auto;padding:10px 24px;display:flex;gap:10px 16px;align-items:center;flex-wrap:wrap}
+  .seg{display:flex;background:#fff;border:1px solid var(--linha);border-radius:10px;padding:3px;gap:2px;overflow-x:auto;max-width:100%}
+  .seg button{border:0;background:transparent;border-radius:8px;padding:6px 11px;font-size:13px;font-weight:600;color:var(--texto-2);cursor:pointer;white-space:nowrap}
+  .seg button:hover{color:var(--texto)}
+  .seg button.on{background:var(--marca-escura);color:#fff}
+  .campo{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--texto-3)}
+  .campo input,.campo select{border:1px solid var(--linha);background:#fff;border-radius:8px;padding:6px 8px;font-size:13px;color:var(--texto)}
+  .chave{display:flex;gap:6px;align-items:center;font-size:13px;color:var(--texto-2);cursor:pointer}
 
-  .kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
-  .kpi{background:#fff;border-radius:18px;padding:18px;border:1px solid var(--linha);position:relative;overflow:hidden}
-  .kpi::before{content:"";position:absolute;left:0;top:0;bottom:0;width:5px;background:var(--eletrico)}
-  .kpi:nth-child(4n+2)::before{background:var(--ciano)}
-  .kpi:nth-child(4n+3)::before{background:var(--amarelo)}
-  .kpi:nth-child(4n+4)::before{background:var(--profundo)}
-  .kpi small{display:block;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--cinza)}
-  .kpi strong{display:block;font-family:"Anton",Impact,sans-serif;font-weight:400;font-size:38px;line-height:1.1;margin-top:6px;color:var(--profundo)}
-  .kpi .delta{font-size:12.5px;font-weight:700;margin-top:4px}
-  .delta.sobe{color:var(--verde)} .delta.desce{color:var(--vermelho)} .delta.igual{color:var(--cinza)}
-  .kpi .ajuda{font-size:12px;color:var(--cinza);margin-top:4px}
+  /* ---------- conteúdo ---------- */
+  main{max-width:1200px;margin:0 auto;padding:24px 24px 64px}
+  .periodo{font-size:14px;color:var(--texto-2)}
+  .periodo b{color:var(--texto);font-weight:700}
+  .aviso{background:#FFFBEB;border:1px solid #FCD34D;color:#78350F;border-radius:12px;padding:12px 14px;font-size:14px;margin-top:14px}
 
-  .grade{display:grid;grid-template-columns:repeat(12,1fr);gap:14px;margin-top:14px}
-  .bloco{background:#fff;border-radius:18px;border:1px solid var(--linha);padding:18px;grid-column:span 6;break-inside:avoid;page-break-inside:avoid}
-  .bloco.l12{grid-column:span 12}.bloco.l8{grid-column:span 8}.bloco.l4{grid-column:span 4}
-  .bloco h2{font-size:16px;font-weight:800;color:var(--profundo);display:flex;justify-content:space-between;align-items:baseline;gap:10px}
-  .bloco h2 span{font-size:12px;font-weight:600;color:var(--cinza)}
-  .bloco .desc{font-size:12.5px;color:var(--cinza);margin:2px 0 12px}
-  .graf{position:relative;height:280px}
-  .graf.baixo{height:220px}
-  table{width:100%;border-collapse:collapse;font-size:13.5px}
-  th{text-align:left;font-size:11.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--cinza);font-weight:700;padding:8px 6px;border-bottom:2px solid var(--linha)}
-  td{padding:9px 6px;border-bottom:1px solid var(--linha)}
-  td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
-  .barra{height:8px;border-radius:6px;background:var(--fundo);overflow:hidden;margin-top:5px}
-  .barra i{display:block;height:100%;background:linear-gradient(90deg,var(--eletrico),var(--ciano));border-radius:6px}
-  .vazio{color:var(--cinza);font-size:13.5px;padding:18px 0;text-align:center}
-  .calor{display:grid;grid-template-columns:44px repeat(24,1fr);gap:2px;font-size:10.5px}
-  .calor div{height:22px;border-radius:4px;display:grid;place-items:center;color:var(--cinza)}
-  .calor .c{background:#eef1fb}
-  .rol{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;text-align:center}
-  .rol div{background:var(--fundo);border-radius:14px;padding:14px 8px}
-  .rol b{display:block;font-family:"Anton",Impact,sans-serif;font-weight:400;font-size:28px;color:var(--profundo)}
-  .rol span{font-size:12px;color:var(--cinza)}
-  .rodape{margin-top:22px;font-size:12px;color:var(--cinza);text-align:center}
+  .secao{margin-top:28px}
+  .secao>h2{font-size:13px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--texto-3);margin-bottom:12px}
 
-  /* cabeçalho que só aparece no PDF */
-  .so-pdf{display:none}
-  .modo-pdf{width:1100px!important;max-width:none!important;padding:0 24px 24px!important;background:#fff}
-  .modo-pdf .so-pdf{display:flex}
-  .modo-pdf .kpi,.modo-pdf .bloco{border-color:#d9ddeb}
-  .capa-pdf{align-items:center;gap:18px;background:linear-gradient(120deg,var(--eletrico),var(--profundo));color:#fff;border-radius:0 0 18px 18px;padding:22px 24px;margin:0 -24px 18px}
-  .capa-pdf img{width:130px}
-  .capa-pdf b{display:block;font-family:"Anton",Impact,sans-serif;font-weight:400;font-size:28px;text-transform:uppercase;line-height:1}
-  .capa-pdf span{font-size:13px;opacity:.9}
+  .cartao{background:var(--cartao);border:1px solid var(--linha);border-radius:var(--raio);padding:20px}
+  .cartao h3{font-size:16px;font-weight:800;line-height:1.3}
+  .cartao .desc{font-size:13.5px;color:var(--texto-3);margin-top:2px}
+  .cartao .corpo{margin-top:16px}
 
-  @media (max-width:900px){
+  /* resumo em frases */
+  .resumo{border-left:4px solid var(--marca)}
+  .resumo ul{list-style:none;display:grid;gap:10px;margin-top:12px}
+  .resumo li{display:flex;gap:10px;font-size:15.5px;line-height:1.55;color:var(--texto)}
+  .resumo li::before{content:"";flex:none;width:6px;height:6px;border-radius:50%;background:var(--marca);margin-top:9px}
+  .resumo b{font-weight:800}
+
+  /* indicadores */
+  .kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+  .kpi{background:var(--cartao);border:1px solid var(--linha);border-radius:var(--raio);padding:18px}
+  .kpi .rot{font-size:13.5px;font-weight:600;color:var(--texto-2)}
+  .kpi .val{font-size:34px;font-weight:800;letter-spacing:-.02em;line-height:1.15;margin-top:6px}
+  .kpi .sub{font-size:12.5px;color:var(--texto-3);margin-top:2px}
+  .kpis.menor .val{font-size:24px}
+  .kpis.menor{margin-top:12px}
+  .pill{display:inline-flex;align-items:center;gap:4px;margin-top:10px;padding:3px 8px;border-radius:999px;font-size:12.5px;font-weight:700}
+  .pill.sobe{color:var(--sobe);background:var(--sobe-bg)}
+  .pill.desce{color:var(--desce);background:var(--desce-bg)}
+  .pill.neutro{color:var(--texto-3);background:var(--linha-2)}
+  .pill small{font-weight:500;color:var(--texto-3);margin-left:2px}
+
+  .grade{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+  .grade.tres{grid-template-columns:repeat(3,1fr)}
+  .larga{grid-column:1/-1}
+  .graf{position:relative;height:300px}
+
+  /* listas com barras */
+  .lista{width:100%;border-collapse:collapse}
+  .lista th{font-size:12px;font-weight:700;color:var(--texto-3);text-align:left;padding:0 0 8px;border-bottom:1px solid var(--linha)}
+  .lista td{padding:11px 0;border-bottom:1px solid var(--linha-2);vertical-align:middle;font-size:14.5px}
+  .lista tr:last-child td{border-bottom:0}
+  .lista .n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap;padding-left:14px}
+  .lista .nome{font-weight:600}
+  .lista .sec{color:var(--texto-3);font-weight:500}
+  .bar{height:6px;border-radius:3px;background:var(--linha-2);margin-top:6px;overflow:hidden}
+  .bar i{display:block;height:100%;border-radius:3px;background:var(--marca)}
+  .dot{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:8px;vertical-align:-1px}
+  .vazio{color:var(--texto-3);font-size:14px;padding:22px 0;text-align:center}
+
+  /* mapa de calor */
+  .calor{display:grid;grid-template-columns:38px repeat(24,minmax(0,1fr));gap:3px;font-size:11px;color:var(--texto-3)}
+  .calor .h{text-align:center}
+  .calor .d{font-weight:700;color:var(--texto-2);display:flex;align-items:center}
+  .calor .c{height:24px;border-radius:4px;background:var(--linha-2)}
+  .escala{display:flex;align-items:center;gap:8px;margin-top:12px;font-size:12px;color:var(--texto-3)}
+  .escala i{display:block;width:120px;height:8px;border-radius:4px;background:linear-gradient(90deg,#E4E7FF,var(--marca))}
+
+  /* rolagem */
+  .funil{display:grid;gap:12px}
+  .funil .l{display:flex;justify-content:space-between;font-size:14px}
+  .funil .l b{font-variant-numeric:tabular-nums}
+
+  .rodape{margin-top:28px;font-size:12.5px;color:var(--texto-3);line-height:1.6}
+
+  @media (max-width:960px){
     .kpis{grid-template-columns:repeat(2,1fr)}
-    .bloco,.bloco.l8,.bloco.l4{grid-column:span 12}
-    .kpi strong{font-size:30px}
-    .calor{font-size:8px}
+    .grade,.grade.tres{grid-template-columns:1fr}
+    .kpi .val{font-size:28px}
+    .calor{font-size:9px;gap:2px}
+    .calor .c{height:18px}
+  }
+  @media (max-width:560px){
+    .topo-in,.filtros-in,main{padding-left:16px;padding-right:16px}
+    .acoes .btn.sec span{display:none}
+    .pill small{display:none}
+    .kpi{padding:14px}
+    .kpi .val{font-size:26px}
   }
 </style>
 </head>
@@ -123,12 +161,13 @@
 <!-- LOGIN -->
 <section id="login">
   <form class="caixa" id="form-login">
-    <div class="marca"><img src="/img/logo.webp" alt="Vereador Jonas da Prestação"></div>
-    <h1>Painel administrativo</h1>
-    <p>Acesso restrito. Digite a senha para ver os dados.</p>
-    <input type="password" id="senha" placeholder="Senha" autocomplete="current-password" required>
+    <span class="logo-chip"><img src="/img/logo.webp" alt="Vereador Jonas da Prestação"></span>
+    <h1>Painel de desempenho</h1>
+    <p>Acesso restrito à equipe.</p>
+    <label for="senha">Senha</label>
+    <input type="password" id="senha" autocomplete="current-password" required>
     <button class="btn pri" type="submit">Entrar</button>
-    <div class="erro" id="erro-login"></div>
+    <div class="erro" id="erro-login" role="alert"></div>
   </form>
 </section>
 
@@ -136,119 +175,124 @@
 <section id="painel" class="oculto">
   <header class="topo">
     <div class="topo-in">
-      <img src="/img/logo.webp" alt="Jonas da Prestação">
-      <div class="tit"><b>Painel de desempenho</b><span>Links úteis · www.jonasdaprestacao.com.br</span></div>
+      <span class="logo-chip"><img src="/img/logo.webp" alt="Jonas da Prestação"></span>
+      <div class="tit"><h1>Painel de desempenho</h1><span>Links úteis · jonasdaprestacao.com.br</span></div>
       <div class="acoes">
-        <button class="btn ama" id="btn-pdf">Baixar relatório em PDF</button>
-        <button class="btn ghost" id="btn-csv">Exportar planilha (CSV)</button>
-        <button class="btn ghost" id="btn-sair">Sair</button>
+        <button class="btn pri" id="btn-pdf"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0-4-4m4 4 4-4M5 21h14"/></svg>Relatório em PDF</button>
+        <button class="btn sec" id="btn-csv"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16v16H4zM4 10h16M10 4v16"/></svg><span>Planilha</span></button>
+        <button class="btn txt" id="btn-sair">Sair</button>
       </div>
     </div>
   </header>
 
   <div class="filtros">
     <div class="filtros-in">
-      <div class="chips" id="presets">
-        <button class="chip" data-p="hoje">Hoje</button>
-        <button class="chip" data-p="ontem">Ontem</button>
-        <button class="chip" data-p="7d">7 dias</button>
-        <button class="chip on" data-p="30d">30 dias</button>
-        <button class="chip" data-p="semana">Esta semana</button>
-        <button class="chip" data-p="mes">Este mês</button>
-        <button class="chip" data-p="mesant">Mês passado</button>
-        <button class="chip" data-p="ano">Este ano</button>
-        <button class="chip" data-p="tudo">Desde o início</button>
+      <div class="seg" id="presets" role="group" aria-label="Período">
+        <button data-p="hoje">Hoje</button>
+        <button data-p="ontem">Ontem</button>
+        <button data-p="7d">7 dias</button>
+        <button data-p="30d" class="on">30 dias</button>
+        <button data-p="mes">Este mês</button>
+        <button data-p="mesant">Mês passado</button>
+        <button data-p="ano">Este ano</button>
+        <button data-p="tudo">Tudo</button>
       </div>
-      <div class="datas"><input type="date" id="d-ini"> até <input type="date" id="d-fim"></div>
-      <label class="sel">Agrupar por
+      <div class="campo"><input type="date" id="d-ini" aria-label="Data inicial"> até <input type="date" id="d-fim" aria-label="Data final"></div>
+      <label class="campo">Ver por
         <select id="agrupar">
-          <option value="hora">Hora</option>
-          <option value="dia" selected>Dia</option>
-          <option value="semana">Semana</option>
-          <option value="mes">Mês</option>
-          <option value="ano">Ano</option>
+          <option value="hora">hora</option>
+          <option value="dia" selected>dia</option>
+          <option value="semana">semana</option>
+          <option value="mes">mês</option>
+          <option value="ano">ano</option>
         </select>
       </label>
-      <label class="chk"><input type="checkbox" id="internos"> incluir acessos da equipe</label>
+      <label class="chave"><input type="checkbox" id="internos"> incluir acessos da equipe</label>
     </div>
   </div>
 
-  <main id="relatorio">
-    <div class="capa-pdf so-pdf">
-      <img src="/img/logo.webp" alt="">
-      <div><b>Relatório de desempenho</b><span id="pdf-sub"></span></div>
-    </div>
-
+  <main>
     <p class="periodo" id="periodo"></p>
     <div class="aviso oculto" id="aviso"></div>
 
-    <div class="kpis" id="kpis"></div>
+    <section class="secao">
+      <div class="cartao resumo">
+        <h3>Resumo do período</h3>
+        <ul id="frases"></ul>
+      </div>
+    </section>
 
-    <div class="grade">
-      <div class="bloco l12">
-        <h2>Acessos e cliques ao longo do tempo <span id="lbl-agrupar"></span></h2>
-        <p class="desc">Pessoas que abriram a página e cliques nos links em cada período.</p>
-        <div class="graf"><canvas id="g-serie"></canvas></div>
-      </div>
+    <section class="secao">
+      <h2>Visão geral</h2>
+      <div class="kpis" id="kpis"></div>
+      <div class="kpis menor" id="kpis2"></div>
+    </section>
 
-      <div class="bloco l8">
-        <h2>Cliques em cada link</h2>
-        <p class="desc">Total de cliques e quantas pessoas diferentes clicaram em cada botão.</p>
-        <div id="t-links"></div>
+    <section class="secao">
+      <h2>Evolução</h2>
+      <div class="cartao">
+        <h3>Pessoas e cliques <span class="sec" id="lbl-agrupar" style="font-weight:500;color:var(--texto-3)"></span></h3>
+        <p class="desc">Quantas pessoas abriram a página e quantos cliques os links receberam em cada período.</p>
+        <div class="corpo graf"><canvas id="g-serie" aria-label="Gráfico de pessoas e cliques ao longo do tempo"></canvas></div>
       </div>
-      <div class="bloco l4">
-        <h2>Divisão dos cliques</h2>
-        <p class="desc">Participação de cada link no total.</p>
-        <div class="graf baixo"><canvas id="g-links"></canvas></div>
-      </div>
+    </section>
 
-      <div class="bloco l12">
-        <h2>Cliques por link ao longo do tempo</h2>
-        <p class="desc">Como cada link se comportou em cada período.</p>
-        <div class="graf"><canvas id="g-links-serie"></canvas></div>
+    <section class="secao">
+      <h2>Links</h2>
+      <div class="grade">
+        <div class="cartao">
+          <h3>Cliques em cada link</h3>
+          <p class="desc">Total de cliques e quantas pessoas diferentes clicaram.</p>
+          <div class="corpo" id="t-links"></div>
+        </div>
+        <div class="cartao">
+          <h3>Cliques por link ao longo do tempo</h3>
+          <p class="desc">Como cada link se comportou em cada período.</p>
+          <div class="corpo graf"><canvas id="g-links-serie" aria-label="Cliques por link ao longo do tempo"></canvas></div>
+        </div>
       </div>
+    </section>
 
-      <div class="bloco">
-        <h2>De onde vieram</h2>
-        <p class="desc">Canal que trouxe cada pessoa e quantos cliques ela gerou.</p>
-        <div id="t-origens"></div>
+    <section class="secao">
+      <h2>Público</h2>
+      <div class="grade">
+        <div class="cartao">
+          <h3>De onde vieram</h3>
+          <p class="desc">Canal que trouxe as pessoas e quantos cliques geraram.</p>
+          <div class="corpo" id="t-origens"></div>
+        </div>
+        <div class="cartao">
+          <h3>Cidades</h3>
+          <p class="desc">Localização aproximada pela rede de internet.</p>
+          <div class="corpo" id="t-cidades"></div>
+        </div>
       </div>
-      <div class="bloco">
-        <h2>Cidades</h2>
-        <p class="desc">Localização aproximada pela rede de internet (sem dado pessoal).</p>
-        <div id="t-cidades"></div>
+      <div class="grade tres" style="margin-top:12px">
+        <div class="cartao"><h3>Aparelho</h3><div class="corpo" id="t-disp"></div></div>
+        <div class="cartao"><h3>Sistema</h3><div class="corpo" id="t-so"></div></div>
+        <div class="cartao"><h3>Navegador ou app</h3><div class="corpo" id="t-nav"></div></div>
       </div>
+    </section>
 
-      <div class="bloco l4">
-        <h2>Aparelhos</h2>
-        <div class="graf baixo"><canvas id="g-disp"></canvas></div>
+    <section class="secao">
+      <h2>Comportamento</h2>
+      <div class="grade">
+        <div class="cartao">
+          <h3>Dias e horários de maior acesso</h3>
+          <p class="desc">Quanto mais forte o azul, mais pessoas abriram a página. Bom para escolher a hora das postagens.</p>
+          <div class="corpo" id="calor"></div>
+        </div>
+        <div class="cartao">
+          <h3>Até onde rolaram a página</h3>
+          <p class="desc">Percentual das visitas que chegou a cada ponto.</p>
+          <div class="corpo" id="rolagem"></div>
+        </div>
       </div>
-      <div class="bloco l4">
-        <h2>Sistema</h2>
-        <div class="graf baixo"><canvas id="g-so"></canvas></div>
+      <div class="cartao oculto" id="b-campanhas" style="margin-top:12px">
+        <h3>Campanhas (links com UTM)</h3>
+        <div class="corpo" id="t-campanhas"></div>
       </div>
-      <div class="bloco l4">
-        <h2>Navegador / app</h2>
-        <div id="t-nav"></div>
-      </div>
-
-      <div class="bloco l8">
-        <h2>Dias e horários de maior acesso</h2>
-        <p class="desc">Quanto mais escuro, mais pessoas abriram a página naquele dia e hora. Útil para escolher o horário das postagens.</p>
-        <div id="calor"></div>
-      </div>
-      <div class="bloco l4">
-        <h2>Até onde rolaram a página</h2>
-        <p class="desc">Percentual das visitas que chegou a cada ponto.</p>
-        <div id="rolagem"></div>
-      </div>
-
-      <div class="bloco l12 oculto" id="b-campanhas">
-        <h2>Campanhas (links com UTM)</h2>
-        <p class="desc">Acessos que vieram de links marcados com utm_campaign.</p>
-        <div id="t-campanhas"></div>
-      </div>
-    </div>
+    </section>
 
     <p class="rodape" id="rodape"></p>
   </main>
@@ -256,46 +300,48 @@
 
 <script>
 (function () {
-  // os acessos feitos deste navegador não entram nos números do site
   try { localStorage.setItem('jp_interno', '1'); } catch (e) {}
 
   var $ = function (s) { return document.querySelector(s); };
   var NOMES = {
-    grupo_time_do_jonas: 'Grupo #TimeDoJonas (WhatsApp)',
-    grupo_jonas_pelos_pets: 'Grupo Jonas pelos Pets (WhatsApp)',
-    central_do_mandato: 'Central do Mandato (Beacons)',
+    grupo_time_do_jonas: 'Grupo #TimeDoJonas',
+    grupo_jonas_pelos_pets: 'Grupo Jonas pelos Pets',
+    central_do_mandato: 'Central do Mandato',
     whatsapp_gabinete: 'WhatsApp do gabinete (ícone)',
     whatsapp_flutuante: 'WhatsApp do gabinete (botão flutuante)',
     instagram: 'Instagram',
     tiktok: 'TikTok'
   };
-  var CORES = ['#0909F8', '#00BBFF', '#F0170C', '#001DB0', '#FFC400', '#7A5CFF', '#0F9D58', '#FF7A00'];
+  // paleta categórica validada para daltonismo (ordem fixa; a cor segue o link, não a posição)
+  var PALETA = ['#1F3BF0', '#f47230', '#00b894', '#f2a600', '#ee7fac', '#008a17', '#6a4ce2'];
+  var ORDEM_LINKS = ['grupo_time_do_jonas', 'grupo_jonas_pelos_pets', 'central_do_mandato', 'whatsapp_gabinete', 'whatsapp_flutuante', 'instagram', 'tiktok'];
+  var corLink = function (a) { var i = ORDEM_LINKS.indexOf(a); return i < 0 ? '#9CA3AF' : PALETA[i]; };
   var DIAS = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
+  var DIAS_LONGO = ['domingo', 'segunda', 'terça', 'quarta', 'quinta', 'sexta', 'sábado'];
   var nome = function (a) { return NOMES[a] || a || '(sem nome)'; };
   var fmt = function (n) { return (Math.round(+n || 0)).toLocaleString('pt-BR'); };
   var pct = function (a, b) { return b ? Math.round((a / b) * 1000) / 10 : 0; };
+  var pctTxt = function (a, b) { return pct(a, b).toLocaleString('pt-BR') + '%'; };
   var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
-  var graficos = {};
-  var ultimo = null;
+  var graficos = {}, ultimo = null, frasesAtuais = [];
 
   // ---------- login ----------
   $('#form-login').addEventListener('submit', function (e) {
-    e.preventDefault();
-    $('#erro-login').textContent = '';
+    e.preventDefault(); $('#erro-login').textContent = '';
     fetch('/api/painel/entrar', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ senha: $('#senha').value }) })
       .then(function (r) { return r.json().then(function (j) { return { ok: r.ok, j: j }; }); })
       .then(function (x) { if (x.ok) abrirPainel(); else $('#erro-login').textContent = x.j.erro || 'Não foi possível entrar.'; })
       .catch(function () { $('#erro-login').textContent = 'Falha de conexão.'; });
   });
   $('#btn-sair').addEventListener('click', function () { fetch('/api/painel/sair', { method: 'POST' }).then(function () { location.reload(); }); });
-
   function abrirPainel() { $('#login').classList.add('oculto'); $('#painel').classList.remove('oculto'); carregar(); }
 
   // ---------- período ----------
   function d0(d) { var x = new Date(d); x.setHours(0, 0, 0, 0); return x; }
   function addD(d, n) { var x = new Date(d); x.setDate(x.getDate() + n); return x; }
   function isoDia(d) { return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
-  var periodo = { p: '30d' };
+  function br(d) { return d.toLocaleDateString('pt-BR'); }
+  var periodo = {};
   function intervalo(p) {
     var hoje = d0(new Date()), amanha = addD(hoje, 1);
     switch (p) {
@@ -303,7 +349,6 @@
       case 'ontem': return [addD(hoje, -1), hoje, 'hora'];
       case '7d': return [addD(hoje, -6), amanha, 'dia'];
       case '30d': return [addD(hoje, -29), amanha, 'dia'];
-      case 'semana': var dw = (hoje.getDay() + 6) % 7; return [addD(hoje, -dw), amanha, 'dia'];
       case 'mes': return [new Date(hoje.getFullYear(), hoje.getMonth(), 1), amanha, 'dia'];
       case 'mesant': return [new Date(hoje.getFullYear(), hoje.getMonth() - 1, 1), new Date(hoje.getFullYear(), hoje.getMonth(), 1), 'dia'];
       case 'ano': return [new Date(hoje.getFullYear(), 0, 1), amanha, 'mes'];
@@ -313,16 +358,16 @@
   function aplicarPreset(p) {
     var r = intervalo(p); periodo = { p: p, ini: r[0], fim: r[1] };
     $('#d-ini').value = isoDia(r[0]); $('#d-fim').value = isoDia(addD(r[1], -1)); $('#agrupar').value = r[2];
-    document.querySelectorAll('#presets .chip').forEach(function (c) { c.classList.toggle('on', c.dataset.p === p); });
+    document.querySelectorAll('#presets button').forEach(function (c) { c.classList.toggle('on', c.dataset.p === p); });
   }
-  document.querySelectorAll('#presets .chip').forEach(function (c) { c.addEventListener('click', function () { aplicarPreset(c.dataset.p); carregar(); }); });
+  document.querySelectorAll('#presets button').forEach(function (c) { c.addEventListener('click', function () { aplicarPreset(c.dataset.p); carregar(); }); });
   ['#d-ini', '#d-fim'].forEach(function (s) {
     $(s).addEventListener('change', function () {
       if (!$('#d-ini').value || !$('#d-fim').value) return;
       var a = new Date($('#d-ini').value + 'T00:00:00'), b = addD(new Date($('#d-fim').value + 'T00:00:00'), 1);
       if (b <= a) return;
       periodo = { p: 'custom', ini: a, fim: b };
-      document.querySelectorAll('#presets .chip').forEach(function (c) { c.classList.remove('on'); });
+      document.querySelectorAll('#presets button').forEach(function (c) { c.classList.remove('on'); });
       carregar();
     });
   });
@@ -330,130 +375,172 @@
   $('#internos').addEventListener('change', carregar);
   aplicarPreset('30d');
 
+  function textoPeriodo() {
+    var dias = Math.round((periodo.fim - periodo.ini) / 864e5);
+    return br(periodo.ini) + ' a ' + br(addD(periodo.fim, -1)) + ' (' + dias + (dias === 1 ? ' dia' : ' dias') + ')';
+  }
+
   // ---------- carregar ----------
   function carregar() {
     var u = '/api/painel/dados?ini=' + encodeURIComponent(periodo.ini.toISOString()) + '&fim=' + encodeURIComponent(periodo.fim.toISOString()) +
       '&agrupar=' + $('#agrupar').value + '&internos=' + ($('#internos').checked ? 1 : 0);
-    $('#periodo').innerHTML = 'Período: <b>' + periodo.ini.toLocaleDateString('pt-BR') + '</b> a <b>' + addD(periodo.fim, -1).toLocaleDateString('pt-BR') + '</b> · comparado com os ' +
-      Math.round((periodo.fim - periodo.ini) / 864e5) + ' dias anteriores';
+    $('#periodo').innerHTML = 'Período: <b>' + textoPeriodo() + '</b>. As variações comparam com o mesmo número de dias logo antes.';
     fetch(u, { credentials: 'same-origin' }).then(function (r) {
       if (r.status === 401) { $('#painel').classList.add('oculto'); $('#login').classList.remove('oculto'); throw 0; }
       return r.json();
     }).then(function (d) {
-      if (d.semBanco) { aviso('O banco de dados ainda não está conectado ao projeto. Os números aparecem assim que ele estiver ligado.'); return; }
-      if (d.erro) { aviso(d.erro); return; }
+      if (d.semBanco) return aviso('O banco de dados ainda não está conectado. Os números aparecem assim que ele estiver ligado.');
+      if (d.erro) return aviso(d.erro);
       aviso(''); ultimo = d; desenhar(d);
     }).catch(function (e) { if (e !== 0) aviso('Não foi possível carregar os dados agora.'); });
   }
   function aviso(t) { var a = $('#aviso'); a.textContent = t; a.classList.toggle('oculto', !t); }
 
-  // ---------- desenhar ----------
-  function delta(atual, ant) {
+  // ---------- componentes ----------
+  function variacao(atual, ant, pp) {
     atual = +atual || 0; ant = +ant || 0;
-    if (!ant && !atual) return '<div class="delta igual">sem dados no período anterior</div>';
-    if (!ant) return '<div class="delta sobe">▲ novo em relação ao período anterior</div>';
+    if (!ant && !atual) return { cls: 'neutro', txt: 'sem dados para comparar' };
+    if (!ant) return { cls: 'sobe', txt: 'novo no período' };
+    if (pp) { var d = Math.round((atual - ant) * 10) / 10; return { cls: d > 0 ? 'sobe' : d < 0 ? 'desce' : 'neutro', txt: (d > 0 ? '▲ +' : d < 0 ? '▼ ' : '') + d.toLocaleString('pt-BR') + ' p.p.' }; }
     var v = Math.round(((atual - ant) / ant) * 1000) / 10;
-    var cls = v > 0 ? 'sobe' : v < 0 ? 'desce' : 'igual';
-    return '<div class="delta ' + cls + '">' + (v > 0 ? '▲ +' : v < 0 ? '▼ ' : '') + v.toLocaleString('pt-BR') + '% vs. período anterior</div>';
+    return { cls: v > 0 ? 'sobe' : v < 0 ? 'desce' : 'neutro', txt: (v > 0 ? '▲ +' : v < 0 ? '▼ ' : '') + v.toLocaleString('pt-BR') + '%' };
+  }
+  function kpi(rotulo, valor, sub, va) {
+    return '<div class="kpi"><div class="rot">' + rotulo + '</div><div class="val num">' + valor + '</div>' +
+      (sub ? '<div class="sub">' + sub + '</div>' : '') +
+      '<span class="pill ' + va.cls + '">' + va.txt + (va.cls !== 'neutro' || va.txt.indexOf('%') > -1 ? '<small>vs. anterior</small>' : '') + '</span></div>';
   }
   function tempo(s) { s = +s || 0; var m = Math.floor(s / 60); return m ? m + 'min ' + String(s % 60).padStart(2, '0') + 's' : s + 's'; }
 
+  // lista com barra: linhas [{nome, valor, extra:[...], cor}]
+  function lista(linhas, cab, vazio) {
+    if (!linhas.length) return '<div class="vazio">' + (vazio || 'Sem dados no período.') + '</div>';
+    var mx = Math.max.apply(null, linhas.map(function (l) { return +l.valor; })) || 1;
+    return '<table class="lista"><thead><tr>' + cab.map(function (c, i) { return '<th' + (i ? ' class="n"' : '') + '>' + c + '</th>'; }).join('') + '</tr></thead><tbody>' +
+      linhas.map(function (l) {
+        return '<tr><td><span class="nome">' + (l.cor ? '<span class="dot" style="background:' + l.cor + '"></span>' : '') + esc(l.nome) + '</span>' +
+          (l.sec ? ' <span class="sec">' + esc(l.sec) + '</span>' : '') +
+          '<div class="bar"><i style="width:' + Math.max(2, pct(+l.valor, mx)) + '%;' + (l.cor ? 'background:' + l.cor : '') + '"></i></div></td>' +
+          l.cols.map(function (c) { return '<td class="n">' + c + '</td>'; }).join('') + '</tr>';
+      }).join('') + '</tbody></table>';
+  }
+
+  // ---------- frases de resumo ----------
+  function gerarFrases(d) {
+    var r = d.resumo || {}, a = d.anterior || {}, f = [];
+    var vis = +r.visitantes || 0;
+    if (!vis) return ['Ainda não há acessos registrados neste período.'];
+    f.push('<b>' + fmt(vis) + ' pessoas</b> acessaram a página e <b>' + fmt(r.pessoas_clicaram) + '</b> clicaram em pelo menos um link, somando <b>' + fmt(r.cliques) + ' cliques</b>.');
+    if (+a.visitantes) {
+      var v = Math.round(((vis - a.visitantes) / a.visitantes) * 100);
+      f.push('Em relação ao período anterior, o número de pessoas ' + (v > 0 ? '<b>cresceu ' + v + '%</b>' : v < 0 ? '<b>caiu ' + Math.abs(v) + '%</b>' : 'ficou estável') + ' (antes: ' + fmt(a.visitantes) + ').');
+    }
+    var L = d.links || [], tot = L.reduce(function (s, l) { return s + (+l.cliques); }, 0);
+    if (L.length) f.push('O link mais clicado foi <b>' + esc(nome(L[0].alvo)) + '</b>, com ' + fmt(L[0].cliques) + ' cliques (' + pctTxt(+L[0].cliques, tot) + ' do total).');
+    var grupos = L.filter(function (l) { return /^grupo_/.test(l.alvo); }).reduce(function (s, l) { return s + (+l.pessoas); }, 0);
+    if (grupos) f.push('<b>' + fmt(grupos) + '</b> ' + (grupos === 1 ? 'clique de pessoa foi' : 'pessoas clicaram') + ' para entrar nos grupos de WhatsApp.');
+    var O = d.origens || [], totO = O.reduce(function (s, o) { return s + (+o.visitantes); }, 0);
+    if (O.length) f.push('A maior parte do público veio de <b>' + esc(O[0].origem) + '</b> (' + pctTxt(+O[0].visitantes, totO) + ').');
+    var C = (d.cidades || []).filter(function (c) { return c.cidade !== 'Não identificada'; });
+    if (C.length) f.push('A cidade com mais acessos foi <b>' + esc(C[0].cidade) + '</b>' + (C[1] ? ', seguida de ' + esc(C[1].cidade) : '') + '.');
+    var H = d.horas || [];
+    if (H.length) { var top = H.slice().sort(function (x, y) { return y.n - x.n; })[0]; f.push('O pico de acessos foi às <b>' + DIAS_LONGO[top.dia] + 's, por volta das ' + top.hora + 'h</b>.'); }
+    var D = d.dispositivos || [], totD = D.reduce(function (s, x) { return s + (+x.visitantes); }, 0);
+    var cel = D.filter(function (x) { return x.nome === 'Celular'; })[0];
+    if (cel) f.push('<b>' + pctTxt(+cel.visitantes, totD) + '</b> dos acessos foram pelo celular.');
+    return f;
+  }
+
+  // ---------- desenhar painel ----------
   function desenhar(d) {
     var r = d.resumo || {}, a = d.anterior || {};
     var taxa = pct(r.visitas_com_clique, r.visitas), taxaA = pct(a.visitas_com_clique, a.visitas);
-    var kp = [
-      ['Pessoas que acessaram', fmt(r.visitantes), delta(r.visitantes, a.visitantes), 'visitantes únicos'],
-      ['Visitas', fmt(r.visitas), delta(r.visitas, a.visitas), 'vezes que a página foi aberta'],
-      ['Cliques nos links', fmt(r.cliques), delta(r.cliques, a.cliques), 'somando todos os botões'],
-      ['Pessoas que clicaram', fmt(r.pessoas_clicaram), delta(r.pessoas_clicaram, a.pessoas_clicaram), 'clicaram em pelo menos um link'],
-      ['Taxa de clique', taxa.toLocaleString('pt-BR') + '%', delta(taxa, taxaA), 'visitas que terminaram em clique'],
-      ['Tempo médio na página', tempo(r.tempo_medio), delta(r.tempo_medio, a.tempo_medio), 'por visita'],
-      ['Novas pessoas', fmt(r.novos), delta(r.novos, a.novos), 'primeira vez na página'],
-      ['Visualizações', fmt(r.visualizacoes), delta(r.visualizacoes, a.visualizacoes), 'total de carregamentos']
-    ];
-    $('#kpis').innerHTML = kp.map(function (k) { return '<div class="kpi"><small>' + k[0] + '</small><strong>' + k[1] + '</strong>' + k[2] + '<div class="ajuda">' + k[3] + '</div></div>'; }).join('');
+    frasesAtuais = gerarFrases(d);
+    $('#frases').innerHTML = frasesAtuais.map(function (x) { return '<li><span>' + x + '</span></li>'; }).join('');
 
-    // série com períodos vazios preenchidos
+    $('#kpis').innerHTML =
+      kpi('Pessoas que acessaram', fmt(r.visitantes), 'visitantes únicos', variacao(r.visitantes, a.visitantes)) +
+      kpi('Cliques nos links', fmt(r.cliques), 'todos os botões', variacao(r.cliques, a.cliques)) +
+      kpi('Pessoas que clicaram', fmt(r.pessoas_clicaram), 'em pelo menos um link', variacao(r.pessoas_clicaram, a.pessoas_clicaram)) +
+      kpi('Taxa de clique', taxa.toLocaleString('pt-BR') + '%', 'visitas com clique', variacao(taxa, taxaA, true));
+    $('#kpis2').innerHTML =
+      kpi('Visitas', fmt(r.visitas), '', variacao(r.visitas, a.visitas)) +
+      kpi('Novas pessoas', fmt(r.novos), '', variacao(r.novos, a.novos)) +
+      kpi('Tempo médio na página', tempo(r.tempo_medio), '', variacao(r.tempo_medio, a.tempo_medio)) +
+      kpi('Visualizações', fmt(r.visualizacoes), '', variacao(r.visualizacoes, a.visualizacoes));
+
     var unidade = $('#agrupar').value;
-    $('#lbl-agrupar').textContent = 'por ' + { hora: 'hora', dia: 'dia', semana: 'semana', mes: 'mês', ano: 'ano' }[unidade];
+    $('#lbl-agrupar').textContent = '· por ' + { hora: 'hora', dia: 'dia', semana: 'semana', mes: 'mês', ano: 'ano' }[unidade];
     var chaves = gerarChaves(periodo.ini, periodo.fim, unidade);
     var mapa = {}; (d.serie || []).forEach(function (s) { mapa[chave(s.p, unidade)] = s; });
     var rot = chaves.map(function (k) { return rotulo(k, unidade); });
     grafico('g-serie', 'line', {
       labels: rot,
       datasets: [
-        { label: 'Pessoas que acessaram', data: chaves.map(function (k) { return +(mapa[k] || {}).visitantes || 0; }), borderColor: '#0909F8', backgroundColor: 'rgba(9,9,248,.12)', fill: true, tension: .3 },
-        { label: 'Cliques nos links', data: chaves.map(function (k) { return +(mapa[k] || {}).cliques || 0; }), borderColor: '#F0170C', backgroundColor: 'rgba(240,23,12,.08)', fill: true, tension: .3 }
+        { label: 'Pessoas que acessaram', data: chaves.map(function (k) { return +(mapa[k] || {}).visitantes || 0; }), borderColor: '#1F3BF0', backgroundColor: 'rgba(31,59,240,.08)', fill: true },
+        { label: 'Cliques nos links', data: chaves.map(function (k) { return +(mapa[k] || {}).cliques || 0; }), borderColor: '#f47230', backgroundColor: 'transparent', fill: false }
       ]
     });
 
-    // links
-    var links = d.links || [], totalC = links.reduce(function (s, l) { return s + (+l.cliques); }, 0);
-    var maxC = links.length ? +links[0].cliques : 1;
-    $('#t-links').innerHTML = links.length ? '<table><tr><th>Link</th><th class="n">Cliques</th><th class="n">Pessoas</th><th class="n">% do total</th></tr>' +
-      links.map(function (l) { return '<tr><td>' + esc(nome(l.alvo)) + '<div class="barra"><i style="width:' + pct(+l.cliques, maxC) + '%"></i></div></td><td class="n">' + fmt(l.cliques) + '</td><td class="n">' + fmt(l.pessoas) + '</td><td class="n">' + pct(+l.cliques, totalC).toLocaleString('pt-BR') + '%</td></tr>'; }).join('') +
-      '</table>' : '<div class="vazio">Nenhum clique no período.</div>';
-    grafico('g-links', 'doughnut', {
-      labels: links.map(function (l) { return nome(l.alvo); }),
-      datasets: [{ data: links.map(function (l) { return +l.cliques; }), backgroundColor: CORES }]
-    }, { plugins: { legend: { position: 'bottom', labels: { boxWidth: 10, font: { size: 10 } } } } });
+    var L = d.links || [], totL = L.reduce(function (s, l) { return s + (+l.cliques); }, 0);
+    $('#t-links').innerHTML = lista(L.map(function (l) {
+      return { nome: nome(l.alvo), valor: +l.cliques, cor: corLink(l.alvo), cols: [fmt(l.cliques), fmt(l.pessoas), pctTxt(+l.cliques, totL)] };
+    }), ['Link', 'Cliques', 'Pessoas', '% do total'], 'Nenhum clique no período.');
 
-    var alvos = links.map(function (l) { return l.alvo; });
     var ms = {}; (d.linksSerie || []).forEach(function (s) { ms[chave(s.p, unidade) + '|' + s.alvo] = +s.cliques; });
     grafico('g-links-serie', 'bar', {
       labels: rot,
-      datasets: alvos.map(function (al, i) { return { label: nome(al), data: chaves.map(function (k) { return ms[k + '|' + al] || 0; }), backgroundColor: CORES[i % CORES.length] }; })
-    }, { scales: { x: { stacked: true }, y: { stacked: true, beginAtZero: true, ticks: { precision: 0 } } } });
+      datasets: L.map(function (l) { return { label: nome(l.alvo), data: chaves.map(function (k) { return ms[k + '|' + l.alvo] || 0; }), backgroundColor: corLink(l.alvo), borderRadius: 3, borderSkipped: 'start' }; })
+    }, { scales: { x: { stacked: true, grid: { display: false } }, y: { stacked: true, beginAtZero: true, ticks: { precision: 0 }, grid: { color: '#EEF0F4' } } } });
 
-    // origens
-    var or = d.origens || [], totV = or.reduce(function (s, o) { return s + (+o.visitantes); }, 0);
-    $('#t-origens').innerHTML = or.length ? '<table><tr><th>Canal</th><th class="n">Pessoas</th><th class="n">%</th><th class="n">Cliques</th></tr>' +
-      or.map(function (o) { return '<tr><td>' + esc(o.origem) + '</td><td class="n">' + fmt(o.visitantes) + '</td><td class="n">' + pct(+o.visitantes, totV).toLocaleString('pt-BR') + '%</td><td class="n">' + fmt(o.cliques) + '</td></tr>'; }).join('') + '</table>'
-      : '<div class="vazio">Sem acessos no período.</div>';
+    var O = d.origens || [], totO = O.reduce(function (s, o) { return s + (+o.visitantes); }, 0);
+    $('#t-origens').innerHTML = lista(O.map(function (o) { return { nome: o.origem, valor: +o.visitantes, cols: [fmt(o.visitantes), pctTxt(+o.visitantes, totO), fmt(o.cliques)] }; }),
+      ['Canal', 'Pessoas', '%', 'Cliques']);
+    var C = d.cidades || [], totC = C.reduce(function (s, c) { return s + (+c.visitantes); }, 0);
+    $('#t-cidades').innerHTML = lista(C.map(function (c) { return { nome: c.cidade, sec: c.estado ? '· ' + c.estado : '', valor: +c.visitantes, cols: [fmt(c.visitantes), pctTxt(+c.visitantes, totC)] }; }),
+      ['Cidade', 'Pessoas', '%']);
+    var simples = function (arr) { var t = arr.reduce(function (s, x) { return s + (+x.visitantes); }, 0); return lista(arr.map(function (x) { return { nome: x.nome, valor: +x.visitantes, cols: [pctTxt(+x.visitantes, t)] }; }), ['', '%']); };
+    $('#t-disp').innerHTML = simples(d.dispositivos || []);
+    $('#t-so').innerHTML = simples(d.sistemas || []);
+    $('#t-nav').innerHTML = simples(d.navegadores || []);
 
-    // cidades
-    var ci = d.cidades || [], totCi = ci.reduce(function (s, c) { return s + (+c.visitantes); }, 0);
-    $('#t-cidades').innerHTML = ci.length ? '<table><tr><th>Cidade</th><th class="n">Pessoas</th><th class="n">%</th></tr>' +
-      ci.map(function (c) { return '<tr><td>' + esc(c.cidade) + (c.estado ? ' <span style="color:#5b6280">· ' + esc(c.estado) + '</span>' : '') + '</td><td class="n">' + fmt(c.visitantes) + '</td><td class="n">' + pct(+c.visitantes, totCi).toLocaleString('pt-BR') + '%</td></tr>'; }).join('') + '</table>'
-      : '<div class="vazio">Sem acessos no período.</div>';
-
-    var pizza = function (id, arr) {
-      grafico(id, 'doughnut', { labels: arr.map(function (x) { return x.nome; }), datasets: [{ data: arr.map(function (x) { return +x.visitantes; }), backgroundColor: CORES }] },
-        { plugins: { legend: { position: 'bottom', labels: { boxWidth: 10, font: { size: 11 } } } } });
-    };
-    pizza('g-disp', d.dispositivos || []); pizza('g-so', d.sistemas || []);
-    var nv = d.navegadores || [], totN = nv.reduce(function (s, x) { return s + (+x.visitantes); }, 0);
-    $('#t-nav').innerHTML = nv.length ? '<table>' + nv.map(function (x) { return '<tr><td>' + esc(x.nome) + '</td><td class="n">' + fmt(x.visitantes) + '</td><td class="n">' + pct(+x.visitantes, totN).toLocaleString('pt-BR') + '%</td></tr>'; }).join('') + '</table>' : '<div class="vazio">—</div>';
-
-    // mapa de calor
-    var hm = {}, mx = 0; (d.horas || []).forEach(function (h) { hm[h.dia + '-' + h.hora] = +h.n; mx = Math.max(mx, +h.n); });
-    var html = '<div class="calor"><div></div>';
-    for (var h = 0; h < 24; h++) html += '<div>' + (h % 3 === 0 ? h + 'h' : '') + '</div>';
-    [1, 2, 3, 4, 5, 6, 0].forEach(function (dia) {
-      html += '<div style="justify-content:start;font-weight:700">' + DIAS[dia] + '</div>';
-      for (var h2 = 0; h2 < 24; h2++) {
-        var n = hm[dia + '-' + h2] || 0, op = mx ? n / mx : 0;
-        html += '<div class="c" title="' + DIAS[dia] + ' ' + h2 + 'h: ' + n + ' visualizações" style="background:' + (n ? 'rgba(9,9,248,' + (0.12 + op * 0.88).toFixed(2) + ')' : '#eef1fb') + ';color:' + (op > .5 ? '#fff' : '#5b6280') + '">' + (n || '') + '</div>';
-      }
-    });
-    $('#calor').innerHTML = html + '</div>';
-
-    var ro = d.rolagem || { sessoes: 0, faixas: {} };
-    $('#rolagem').innerHTML = ro.sessoes ? '<div class="rol">' + [25, 50, 75, 100].map(function (f) {
-      return '<div><b>' + pct(ro.faixas[f], ro.sessoes).toLocaleString('pt-BR') + '%</b><span>' + (f === 100 ? 'até o fim' : 'até ' + f + '%') + '</span></div>';
-    }).join('') + '</div>' : '<div class="vazio">Sem dados de rolagem ainda.</div>';
+    $('#calor').innerHTML = mapaCalor(d.horas || [], true);
+    $('#rolagem').innerHTML = funil(d.rolagem);
 
     var ca = d.campanhas || [];
     $('#b-campanhas').classList.toggle('oculto', !ca.length);
-    $('#t-campanhas').innerHTML = '<table><tr><th>Campanha</th><th>Fonte</th><th class="n">Pessoas</th><th class="n">Cliques</th></tr>' +
-      ca.map(function (c) { return '<tr><td>' + esc(c.campanha) + '</td><td>' + esc(c.fonte) + '</td><td class="n">' + fmt(c.visitantes) + '</td><td class="n">' + fmt(c.cliques) + '</td></tr>'; }).join('') + '</table>';
+    $('#t-campanhas').innerHTML = lista(ca.map(function (c) { return { nome: c.campanha, sec: c.fonte ? '· ' + c.fonte : '', valor: +c.visitantes, cols: [fmt(c.visitantes), fmt(c.cliques)] }; }), ['Campanha', 'Pessoas', 'Cliques']);
 
-    $('#rodape').textContent = 'Medição própria da página, sem cookies e sem dados pessoais. Acessos de robôs e da equipe ficam de fora. ' +
-      (d.primeiroEvento ? 'Dados coletados desde ' + new Date(d.primeiroEvento).toLocaleDateString('pt-BR') + '. ' : '') +
-      'Gerado em ' + new Date().toLocaleString('pt-BR') + '.';
+    $('#rodape').textContent = notaMetodo(d);
+  }
+  function notaMetodo(d) {
+    return 'Medição própria da página, sem cookies e sem dados pessoais; acessos de robôs e da equipe não entram na conta. ' +
+      (d.primeiroEvento ? 'Dados coletados desde ' + br(new Date(d.primeiroEvento)) + '. ' : '') + 'Atualizado em ' + new Date().toLocaleString('pt-BR') + '.';
+  }
+  function mapaCalor(horas, telas) {
+    var hm = {}, mx = 0; horas.forEach(function (h) { hm[h.dia + '-' + h.hora] = +h.n; mx = Math.max(mx, +h.n); });
+    if (!mx) return '<div class="vazio">Sem acessos no período.</div>';
+    var html = '<div class="calor"><div></div>';
+    for (var h = 0; h < 24; h++) html += '<div class="h">' + (h % 3 === 0 ? h + 'h' : '') + '</div>';
+    [1, 2, 3, 4, 5, 6, 0].forEach(function (dia) {
+      html += '<div class="d">' + DIAS[dia] + '</div>';
+      for (var h2 = 0; h2 < 24; h2++) {
+        var n = hm[dia + '-' + h2] || 0, op = n / mx;
+        html += '<div class="c" title="' + DIAS[dia] + ', ' + h2 + 'h: ' + n + ' acesso(s)" style="' + (n ? 'background:rgba(9,9,248,' + (0.15 + op * 0.85).toFixed(2) + ')' : '') + '"></div>';
+      }
+    });
+    return html + '</div><div class="escala">menos <i></i> mais · máx. ' + mx + ' acessos numa hora</div>';
+  }
+  function funil(ro) {
+    ro = ro || { sessoes: 0, faixas: {} };
+    if (!ro.sessoes) return '<div class="vazio">Sem dados de rolagem ainda.</div>';
+    return '<div class="funil">' + [25, 50, 75, 100].map(function (f) {
+      var p = pct(ro.faixas[f], ro.sessoes);
+      return '<div><div class="l"><span>' + (f === 100 ? 'Chegaram ao fim da página' : 'Passaram de ' + f + '% da página') + '</span><b>' + p.toLocaleString('pt-BR') + '%</b></div><div class="bar"><i style="width:' + Math.max(2, p) + '%"></i></div></div>';
+    }).join('') + '</div><p class="desc" style="margin-top:14px">Base: ' + fmt(ro.sessoes) + ' visitas medidas.</p>';
   }
 
-  // ---------- helpers de período ----------
+  // ---------- períodos ----------
   function chave(p, u) {
     var s = String(p).replace(' ', 'T');
     if (u === 'hora') return s.slice(0, 13);
@@ -478,9 +565,9 @@
   }
   var MESES = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
   function rotulo(k, u) {
-    if (u === 'hora') return k.slice(8, 10) + '/' + k.slice(5, 7) + ' ' + k.slice(11, 13) + 'h';
+    if (u === 'hora') return k.slice(11, 13) + 'h';
     if (u === 'dia') return k.slice(8, 10) + '/' + k.slice(5, 7);
-    if (u === 'semana') return 'sem. ' + k.slice(8, 10) + '/' + k.slice(5, 7);
+    if (u === 'semana') return k.slice(8, 10) + '/' + k.slice(5, 7);
     if (u === 'mes') return MESES[+k.slice(5, 7) - 1] + '/' + k.slice(2, 4);
     return k;
   }
@@ -488,55 +575,210 @@
   function grafico(id, tipo, dados, extra) {
     if (!window.Chart) return setTimeout(function () { grafico(id, tipo, dados, extra); }, 150);
     if (graficos[id]) graficos[id].destroy();
-    var op = { responsive: true, maintainAspectRatio: false, animation: { duration: 400 },
-      plugins: { legend: { labels: { font: { family: 'Jakarta' } } } } };
-    if (tipo !== 'doughnut') op.scales = { y: { beginAtZero: true, ticks: { precision: 0 } } };
+    Chart.defaults.font.family = 'Jakarta, system-ui, sans-serif';
+    Chart.defaults.color = '#6B7280';
+    var op = {
+      responsive: true, maintainAspectRatio: false, animation: { duration: 300 },
+      interaction: { mode: 'index', intersect: false },
+      elements: { line: { borderWidth: 2, tension: .25 }, point: { radius: 0, hoverRadius: 5, hitRadius: 12 } },
+      plugins: {
+        legend: { position: 'top', align: 'start', labels: { usePointStyle: true, pointStyle: 'rectRounded', boxWidth: 10, boxHeight: 10, padding: 14, color: '#374151', font: { size: 12.5 } } },
+        tooltip: { backgroundColor: '#111827', padding: 10, cornerRadius: 8, titleFont: { weight: '700' }, boxPadding: 4 }
+      },
+      scales: { x: { grid: { display: false }, ticks: { maxRotation: 0, autoSkipPadding: 12 } }, y: { beginAtZero: true, ticks: { precision: 0 }, grid: { color: '#EEF0F4' }, border: { display: false } } }
+    };
     if (extra) for (var k in extra) op[k] = extra[k];
+    if (op.scales && op.scales.x) { op.scales.x.ticks = op.scales.x.ticks || { maxRotation: 0, autoSkipPadding: 12 }; }
     graficos[id] = new Chart(document.getElementById(id), { type: tipo, data: dados, options: op });
   }
 
-  // ---------- exportar ----------
+  // ================= RELATÓRIO EM PDF (layout próprio para A4) =================
+  function svgLinha(rot, series, w, h) {
+    var pl = 36, pr = 10, pt = 10, pb = 26, W = w - pl - pr, H = h - pt - pb;
+    var mx = 1; series.forEach(function (s) { s.data.forEach(function (v) { if (v > mx) mx = v; }); });
+    var passo = Math.pow(10, Math.floor(Math.log10(mx))), topo = Math.ceil(mx / passo) * passo; if (topo < 4) topo = 4;
+    var n = rot.length, x = function (i) { return pl + (n <= 1 ? W / 2 : (i * W) / (n - 1)); }, y = function (v) { return pt + H - (v / topo) * H; };
+    var g = '<svg xmlns="http://www.w3.org/2000/svg" width="' + w + '" height="' + h + '" viewBox="0 0 ' + w + ' ' + h + '" font-family="Jakarta, sans-serif">';
+    for (var t = 0; t <= 4; t++) { var vv = (topo / 4) * t, yy = y(vv); g += '<line x1="' + pl + '" x2="' + (w - pr) + '" y1="' + yy + '" y2="' + yy + '" stroke="' + (t ? '#EEF0F4' : '#C9CDD6') + '"/><text x="' + (pl - 6) + '" y="' + (yy + 4) + '" font-size="10" fill="#6B7280" text-anchor="end">' + Math.round(vv).toLocaleString('pt-BR') + '</text>'; }
+    var cada = Math.max(1, Math.ceil(n / 8));
+    rot.forEach(function (r, i) { if (i % cada === 0) g += '<text x="' + x(i) + '" y="' + (h - 8) + '" font-size="10" fill="#6B7280" text-anchor="middle">' + r + '</text>'; });
+    series.forEach(function (s) {
+      var pts = s.data.map(function (v, i) { return x(i).toFixed(1) + ',' + y(v).toFixed(1); }).join(' ');
+      if (s.area) g += '<polygon points="' + x(0) + ',' + y(0) + ' ' + pts + ' ' + x(n - 1) + ',' + y(0) + '" fill="' + s.cor + '" opacity=".08"/>';
+      g += '<polyline points="' + pts + '" fill="none" stroke="' + s.cor + '" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>';
+    });
+    return g + '</svg>';
+  }
+
+  function montarRelatorio(d) {
+    var r = d.resumo || {}, a = d.anterior || {};
+    var taxa = pct(r.visitas_com_clique, r.visitas), taxaA = pct(a.visitas_com_clique, a.visitas);
+    var unidade = $('#agrupar').value, chaves = gerarChaves(periodo.ini, periodo.fim, unidade);
+    var mapa = {}; (d.serie || []).forEach(function (s) { mapa[chave(s.p, unidade)] = s; });
+    var rot = chaves.map(function (k) { return rotulo(k, unidade); });
+    var L = d.links || [], totL = L.reduce(function (s, l) { return s + (+l.cliques); }, 0);
+    var O = d.origens || [], totO = O.reduce(function (s, o) { return s + (+o.visitantes); }, 0);
+    var C = (d.cidades || []).slice(0, 10), totC = (d.cidades || []).reduce(function (s, c) { return s + (+c.visitantes); }, 0);
+    var simples = function (arr) { var t = arr.reduce(function (s, x) { return s + (+x.visitantes); }, 0); return lista(arr.map(function (x) { return { nome: x.nome, valor: +x.visitantes, cols: [pctTxt(+x.visitantes, t)] }; }), ['', '%']); };
+    var hoje = new Date().toLocaleDateString('pt-BR');
+    var cab = function (titulo, n) {
+      return '<div class="r-cab"><div><span class="r-sec">' + titulo + '</span></div><span class="r-pag">' + n + '/4</span></div>';
+    };
+    var pe = '<div class="r-pe">Relatório de desempenho · Links úteis do Vereador Jonas da Prestação · ' + textoPeriodo() + '</div>';
+    var k = function (rotulo, valor, va) { return '<div class="r-kpi"><div class="rot">' + rotulo + '</div><div class="val">' + valor + '</div><span class="pill ' + va.cls + '">' + va.txt + '</span></div>'; };
+
+    var p1 = '<div class="r-pagina">' +
+      '<div class="r-capa"><div class="r-logo"><img src="/img/logo.webp" alt=""></div><div><div class="r-tit">Relatório de desempenho</div><div class="r-sub">Links úteis · jonasdaprestacao.com.br</div></div></div>' +
+      '<div class="r-meta"><div><span>Período</span><b>' + textoPeriodo() + '</b></div><div><span>Comparação</span><b>mesmo número de dias anterior</b></div><div><span>Emitido em</span><b>' + hoje + '</b></div></div>' +
+      '<div class="r-bloco"><h3>Resumo do período</h3><ul class="r-frases">' + frasesAtuais.map(function (x) { return '<li>' + x + '</li>'; }).join('') + '</ul></div>' +
+      '<div class="r-kpis">' +
+        k('Pessoas que acessaram', fmt(r.visitantes), variacao(r.visitantes, a.visitantes)) +
+        k('Cliques nos links', fmt(r.cliques), variacao(r.cliques, a.cliques)) +
+        k('Pessoas que clicaram', fmt(r.pessoas_clicaram), variacao(r.pessoas_clicaram, a.pessoas_clicaram)) +
+        k('Taxa de clique', taxa.toLocaleString('pt-BR') + '%', variacao(taxa, taxaA, true)) +
+        k('Visitas', fmt(r.visitas), variacao(r.visitas, a.visitas)) +
+        k('Novas pessoas', fmt(r.novos), variacao(r.novos, a.novos)) +
+        k('Tempo médio', tempo(r.tempo_medio), variacao(r.tempo_medio, a.tempo_medio)) +
+        k('Visualizações', fmt(r.visualizacoes), variacao(r.visualizacoes, a.visualizacoes)) +
+      '</div>' +
+      '<div class="r-bloco"><h3>Pessoas e cliques ao longo do período</h3><div class="r-leg"><span><i style="background:#1F3BF0"></i>Pessoas que acessaram</span><span><i style="background:#f47230"></i>Cliques nos links</span></div>' +
+        svgLinha(rot, [
+          { cor: '#1F3BF0', area: true, data: chaves.map(function (kk) { return +(mapa[kk] || {}).visitantes || 0; }) },
+          { cor: '#f47230', data: chaves.map(function (kk) { return +(mapa[kk] || {}).cliques || 0; }) }
+        ], 714, 300) + '</div>' + pe + '</div>';
+
+    var p2 = '<div class="r-pagina">' + cab('Links', 2) +
+      '<div class="r-bloco"><h3>Cliques em cada link</h3><p class="desc">Total de cliques e quantas pessoas diferentes clicaram em cada botão da página.</p>' +
+        lista(L.map(function (l) { return { nome: nome(l.alvo), valor: +l.cliques, cor: corLink(l.alvo), cols: [fmt(l.cliques), fmt(l.pessoas), pctTxt(+l.cliques, totL)] }; }), ['Link', 'Cliques', 'Pessoas', '% do total'], 'Nenhum clique no período.') + '</div>' +
+      '<div class="r-bloco"><h3>De onde vieram</h3><p class="desc">Canal que trouxe as pessoas até a página e quantos cliques elas geraram.</p>' +
+        lista(O.map(function (o) { return { nome: o.origem, valor: +o.visitantes, cols: [fmt(o.visitantes), pctTxt(+o.visitantes, totO), fmt(o.cliques)] }; }), ['Canal', 'Pessoas', '%', 'Cliques']) + '</div>' +
+      pe + '</div>';
+
+    var p3 = '<div class="r-pagina">' + cab('Público', 3) +
+      '<div class="r-bloco"><h3>Cidades com mais acessos</h3><p class="desc">Localização aproximada pela rede de internet, sem identificar pessoas.</p>' +
+        lista(C.map(function (c) { return { nome: c.cidade, sec: c.estado ? '· ' + c.estado : '', valor: +c.visitantes, cols: [fmt(c.visitantes), pctTxt(+c.visitantes, totC)] }; }), ['Cidade', 'Pessoas', '%']) + '</div>' +
+      '<div class="r-tres"><div class="r-bloco"><h3>Aparelho</h3>' + simples(d.dispositivos || []) + '</div><div class="r-bloco"><h3>Sistema</h3>' + simples(d.sistemas || []) + '</div><div class="r-bloco"><h3>Navegador ou app</h3>' + simples((d.navegadores || []).slice(0, 5)) + '</div></div>' +
+      pe + '</div>';
+
+    var p4 = '<div class="r-pagina">' + cab('Comportamento', 4) +
+      '<div class="r-bloco"><h3>Dias e horários de maior acesso</h3><p class="desc">Quanto mais forte o azul, mais pessoas abriram a página naquele dia e hora.</p>' + mapaCalor(d.horas || []) + '</div>' +
+      '<div class="r-bloco"><h3>Até onde rolaram a página</h3>' + funil(d.rolagem) + '</div>' +
+      ((d.campanhas || []).length ? '<div class="r-bloco"><h3>Campanhas (links com UTM)</h3>' + lista(d.campanhas.map(function (c) { return { nome: c.campanha, sec: c.fonte ? '· ' + c.fonte : '', valor: +c.visitantes, cols: [fmt(c.visitantes), fmt(c.cliques)] }; }), ['Campanha', 'Pessoas', 'Cliques']) + '</div>' : '') +
+      '<div class="r-bloco r-metodo"><h3>Como os dados são medidos</h3><p>' + esc(notaMetodo(d)) + ' "Pessoas" conta cada navegador uma vez no período; "visitas" conta cada vez que a página foi aberta (uma nova visita começa após 30 minutos sem atividade). A taxa de clique é o percentual de visitas em que houve pelo menos um clique.</p></div>' +
+      pe + '</div>';
+
+    return '<div id="r-doc">' + p1 + p2 + p3 + p4 + '</div>';
+  }
+
+  var CSS_RELATORIO = '' +
+    '#r-doc{width:794px;background:#fff;color:#111827;font-family:Jakarta,system-ui,sans-serif;font-size:12.5px;line-height:1.5}' +
+    '#r-doc .r-pagina{position:relative;width:794px;height:1123px;padding:44px 40px 56px;overflow:hidden;background:#fff}' +
+    '#r-doc .r-capa{display:flex;align-items:center;gap:18px;background:#001DB0;color:#fff;border-radius:14px;padding:20px 22px}' +
+    '#r-doc .r-logo img{height:42px;display:block}' +
+    '#r-doc .r-tit{font-size:22px;font-weight:800;line-height:1.2}' +
+    '#r-doc .r-sub{font-size:12.5px;opacity:.85}' +
+    '#r-doc .r-meta{display:grid;grid-template-columns:1.4fr 1.2fr .8fr;gap:10px;margin-top:14px}' +
+    '#r-doc .r-meta div{border:1px solid #E5E7EB;border-radius:10px;padding:9px 12px}' +
+    '#r-doc .r-meta span{display:block;font-size:10.5px;color:#6B7280;font-weight:700;text-transform:uppercase;letter-spacing:.06em}' +
+    '#r-doc .r-meta b{font-size:12.5px}' +
+    '#r-doc .r-cab{display:flex;justify-content:space-between;align-items:center;border-bottom:2px solid #001DB0;padding-bottom:10px;margin-bottom:6px}' +
+    '#r-doc .r-sec{font-size:20px;font-weight:800;color:#001DB0}' +
+    '#r-doc .r-pag{font-size:11px;color:#6B7280}' +
+    '#r-doc .r-bloco{margin-top:18px}' +
+    '#r-doc .r-bloco h3{font-size:14.5px;font-weight:800;margin-bottom:2px}' +
+    '#r-doc .desc{font-size:11.5px;color:#6B7280;margin-bottom:10px}' +
+    '#r-doc .r-frases{list-style:none;margin-top:8px;display:grid;gap:6px}' +
+    '#r-doc .r-frases li{padding-left:14px;position:relative;font-size:12.5px}' +
+    '#r-doc .r-frases li:before{content:"";position:absolute;left:0;top:7px;width:5px;height:5px;border-radius:50%;background:#0909F8}' +
+    '#r-doc .r-kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:18px}' +
+    '#r-doc .r-kpi{border:1px solid #E5E7EB;border-radius:10px;padding:10px 12px}' +
+    '#r-doc .r-kpi .rot{font-size:10.5px;color:#4B5563;font-weight:600}' +
+    '#r-doc .r-kpi .val{font-size:22px;font-weight:800;line-height:1.2;margin-top:2px}' +
+    '#r-doc .pill{display:inline-block;margin-top:4px;padding:1px 6px;border-radius:999px;font-size:10px;font-weight:700}' +
+    '#r-doc .pill.sobe{color:#067647;background:#ECFDF3}#r-doc .pill.desce{color:#B42318;background:#FEF3F2}#r-doc .pill.neutro{color:#6B7280;background:#F1F3F7}' +
+    '#r-doc .r-leg{display:flex;gap:16px;font-size:11px;color:#374151;margin:6px 0 4px}' +
+    '#r-doc .r-leg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px}' +
+    '#r-doc .lista{width:100%;border-collapse:collapse}' +
+    '#r-doc .lista th{font-size:10.5px;font-weight:700;color:#6B7280;text-align:left;padding:0 0 6px;border-bottom:1px solid #E5E7EB}' +
+    '#r-doc .lista td{padding:7px 0;border-bottom:1px solid #F1F3F7;font-size:12px}' +
+    '#r-doc .lista .n{text-align:right;padding-left:12px;white-space:nowrap}' +
+    '#r-doc .lista .nome{font-weight:600}#r-doc .lista .sec{color:#6B7280}' +
+    '#r-doc .bar{height:5px;border-radius:3px;background:#F1F3F7;margin-top:4px;overflow:hidden}#r-doc .bar i{display:block;height:100%;background:#0909F8;border-radius:3px}' +
+    '#r-doc .dot{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:6px}' +
+    '#r-doc .vazio{color:#6B7280;padding:14px 0;text-align:center}' +
+    '#r-doc .r-tres{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}' +
+    '#r-doc .calor{display:grid;grid-template-columns:34px repeat(24,1fr);gap:2px;font-size:9px;color:#6B7280}' +
+    '#r-doc .calor .h{text-align:center}#r-doc .calor .d{font-weight:700;color:#4B5563}#r-doc .calor .c{height:18px;border-radius:3px;background:#F1F3F7}' +
+    '#r-doc .escala{display:flex;align-items:center;gap:8px;margin-top:8px;font-size:10px;color:#6B7280}#r-doc .escala i{display:block;width:100px;height:7px;border-radius:4px;background:linear-gradient(90deg,#E4E7FF,#0909F8)}' +
+    '#r-doc .funil{display:grid;gap:9px}#r-doc .funil .l{display:flex;justify-content:space-between;font-size:12px}' +
+    '#r-doc .r-metodo p{font-size:11px;color:#4B5563}' +
+    '#r-doc .r-pe{position:absolute;left:40px;right:40px;bottom:24px;font-size:9.5px;color:#9CA3AF;border-top:1px solid #F1F3F7;padding-top:8px}';
+
+  // bibliotecas de PDF só são baixadas quando alguém pede o relatório
+  function script(src) {
+    return new Promise(function (ok, erro) { var s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = erro; document.head.appendChild(s); });
+  }
+  function carregarPdfLib() {
+    var p = [];
+    if (!window.html2canvas) p.push(script('/painel-administrativo/vendor/html2canvas.min.js'));
+    if (!window.jspdf) p.push(script('/painel-administrativo/vendor/jspdf.umd.min.js'));
+    return Promise.all(p);
+  }
   $('#btn-pdf').addEventListener('click', function () {
-    if (!window.html2pdf || !ultimo) return;
-    var el = $('#relatorio'), btn = $('#btn-pdf'), txt = btn.textContent;
+    if (!ultimo) return;
+    var btn = $('#btn-pdf'), txt = btn.innerHTML;
     btn.textContent = 'Gerando PDF…'; btn.disabled = true;
-    $('#pdf-sub').textContent = 'Links úteis do Vereador Jonas da Prestação · ' + $('#periodo').textContent.replace('Período: ', '');
-    el.classList.add('modo-pdf');
-    Object.keys(graficos).forEach(function (k) { graficos[k].resize(); });
-    setTimeout(function () {
-      var nomeArq = 'Relatorio Jonas da Prestacao ' + isoDia(periodo.ini) + ' a ' + isoDia(addD(periodo.fim, -1)) + '.pdf';
-      html2pdf().set({
-        margin: [8, 8, 10, 8], filename: nomeArq, image: { type: 'jpeg', quality: 0.95 },
-        html2canvas: { scale: 2, useCORS: true, backgroundColor: '#ffffff' },
-        jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' },
-        pagebreak: { mode: ['css', 'legacy'], avoid: ['.bloco', '.kpis'] }
-      }).from(el).save().then(fim, fim);
-    }, 350);
-    function fim() { el.classList.remove('modo-pdf'); Object.keys(graficos).forEach(function (k) { graficos[k].resize(); }); btn.textContent = txt; btn.disabled = false; }
+    var hold = null;
+    function fim() { if (hold) hold.remove(); btn.innerHTML = txt; btn.disabled = false; }
+    carregarPdfLib().then(function () {
+      hold = document.createElement('div');
+      hold.style.cssText = 'position:absolute;left:-12000px;top:0;width:794px';
+      hold.innerHTML = '<style>' + CSS_RELATORIO + '</style>' + montarRelatorio(ultimo);
+      document.body.appendChild(hold);
+      return (document.fonts && document.fonts.ready) ? document.fonts.ready : null;
+    }).then(function () {
+      var paginas = hold.querySelectorAll('.r-pagina');
+      var pdf = new window.jspdf.jsPDF({ unit: 'mm', format: 'a4', orientation: 'portrait', compress: true });
+      var i = 0;
+      function proxima() {
+        if (i >= paginas.length) {
+          pdf.setProperties({ title: 'Relatório de desempenho - Jonas da Prestação', author: 'Painel de desempenho' });
+          pdf.save('Relatorio Jonas da Prestacao ' + isoDia(periodo.ini) + ' a ' + isoDia(addD(periodo.fim, -1)) + '.pdf');
+          return;
+        }
+        var el = paginas[i];
+        return window.html2canvas(el, { scale: 2, backgroundColor: '#ffffff', useCORS: true, logging: false, width: 794, height: 1123, windowWidth: 794 })
+          .then(function (cv) {
+            if (i > 0) pdf.addPage('a4', 'portrait');
+            pdf.addImage(cv.toDataURL('image/jpeg', 0.93), 'JPEG', 0, 0, 210, 297, undefined, 'FAST');
+            i++; return proxima();
+          });
+      }
+      return proxima();
+    }).then(fim, function (e) { console.error(e); aviso('Não foi possível gerar o PDF agora.'); fim(); });
   });
 
+  // ---------- CSV ----------
   $('#btn-csv').addEventListener('click', function () {
     if (!ultimo) return;
     var d = ultimo, r = d.resumo || {}, L = [];
     var q = function (v) { v = String(v == null ? '' : v); return /[;"\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; };
     var linha = function (arr) { L.push(arr.map(q).join(';')); };
-    linha(['Relatório', 'Links úteis - Vereador Jonas da Prestação']);
-    linha(['Período', isoDia(periodo.ini) + ' a ' + isoDia(addD(periodo.fim, -1))]); linha([]);
+    linha(['Relatório', 'Links úteis - Vereador Jonas da Prestação']); linha(['Período', textoPeriodo()]); linha([]);
     linha(['Indicador', 'Valor']);
     [['Pessoas que acessaram', r.visitantes], ['Visitas', r.visitas], ['Visualizações', r.visualizacoes], ['Cliques nos links', r.cliques],
-      ['Pessoas que clicaram', r.pessoas_clicaram], ['Taxa de clique (%)', pct(r.visitas_com_clique, r.visitas)], ['Tempo médio (s)', r.tempo_medio], ['Novas pessoas', r.novos]]
-      .forEach(linha);
+      ['Pessoas que clicaram', r.pessoas_clicaram], ['Taxa de clique (%)', pct(r.visitas_com_clique, r.visitas)], ['Tempo médio (s)', r.tempo_medio], ['Novas pessoas', r.novos]].forEach(linha);
     linha([]); linha(['Link', 'Cliques', 'Pessoas']); (d.links || []).forEach(function (l) { linha([nome(l.alvo), l.cliques, l.pessoas]); });
     linha([]); linha(['Canal', 'Pessoas', 'Cliques']); (d.origens || []).forEach(function (o) { linha([o.origem, o.visitantes, o.cliques]); });
     linha([]); linha(['Cidade', 'Estado', 'Pessoas']); (d.cidades || []).forEach(function (c) { linha([c.cidade, c.estado, c.visitantes]); });
     linha([]); linha(['Período', 'Pessoas', 'Visualizações', 'Cliques']); (d.serie || []).forEach(function (s) { linha([chave(s.p, $('#agrupar').value), s.visitantes, s.visualizacoes, s.cliques]); });
     var blob = new Blob(['﻿' + L.join('\n')], { type: 'text/csv;charset=utf-8' });
-    var a = document.createElement('a'); a.href = URL.createObjectURL(blob);
-    a.download = 'Dados Jonas da Prestacao ' + isoDia(periodo.ini) + ' a ' + isoDia(addD(periodo.fim, -1)) + '.csv';
-    document.body.appendChild(a); a.click(); a.remove();
+    var el = document.createElement('a'); el.href = URL.createObjectURL(blob);
+    el.download = 'Dados Jonas da Prestacao ' + isoDia(periodo.ini) + ' a ' + isoDia(addD(periodo.fim, -1)) + '.csv';
+    document.body.appendChild(el); el.click(); el.remove();
   });
 
-  // já logado? tenta carregar direto
+  // já logado? abre direto
   fetch('/api/painel/dados?ini=' + new Date(Date.now() - 864e5).toISOString() + '&fim=' + new Date().toISOString(), { credentials: 'same-origin' })
     .then(function (r) { if (r.status !== 401) abrirPainel(); });
 })();
