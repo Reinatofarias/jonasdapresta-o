@@ -39,7 +39,7 @@ export default async function handler(req, res) {
     const q = (sql, params = P) => pool.query(sql, params).then((r) => r.rows);
 
     const [resumo, anterior, serie, links, linksSerie, origens, dispositivos, sistemas, navegadores,
-      cidades, estados, horas, rolagem, campanhas, primeiro] = await Promise.all([
+      cidades, estados, horas, rolagem, campanhas, primeiro, linksAnt] = await Promise.all([
       q(resumoSQL),
       q(resumoSQL, Pant),
       q(`SELECT date_trunc($4, ts AT TIME ZONE '${TZ}') AS p,
@@ -73,6 +73,8 @@ export default async function handler(req, res) {
                 count(*) FILTER (WHERE tipo='clique') AS cliques
          FROM eventos WHERE ${W} AND utm_campaign IS NOT NULL GROUP BY 1, 2 ORDER BY 3 DESC LIMIT 15`),
       q(`SELECT min(ts) AS primeiro FROM eventos`, []),
+      q(`SELECT alvo, count(*) AS cliques, count(DISTINCT visitante) AS pessoas
+         FROM eventos WHERE tipo='clique' AND ${W} GROUP BY alvo`, Pant),
     ]);
 
     const faixas = { 25: 0, 50: 0, 75: 0, 100: 0 };
@@ -81,7 +83,7 @@ export default async function handler(req, res) {
     return json(res, 200, {
       unidade, resumo: resumo[0], anterior: anterior[0], serie, links, linksSerie, origens,
       dispositivos, sistemas, navegadores, cidades, estados, horas,
-      rolagem: { sessoes: rolagem.length, faixas }, campanhas, primeiroEvento: primeiro[0]?.primeiro || null,
+      rolagem: { sessoes: rolagem.length, faixas }, campanhas, linksAnt, primeiroEvento: primeiro[0]?.primeiro || null,
     });
   } catch (err) {
     console.error('[painel] erro', err.message);

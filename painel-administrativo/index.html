@@ -125,6 +125,18 @@
   .dot{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:8px;vertical-align:-1px}
   .vazio{color:var(--texto-3);font-size:14px;padding:22px 0;text-align:center}
 
+  /* cartões por link */
+  .links-grade{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:12px}
+  .lk{background:var(--cartao);border:1px solid var(--linha);border-radius:var(--raio);padding:16px;display:flex;flex-direction:column;gap:2px}
+  .lk .nm{display:flex;align-items:center;font-size:13.5px;font-weight:700;color:var(--texto-2);min-height:36px;line-height:1.3}
+  .lk .nm .dot{flex:none}
+  .lk .v{font-size:28px;font-weight:800;letter-spacing:-.02em;line-height:1.15;margin-top:4px}
+  .lk .v small{font-size:13px;font-weight:600;color:var(--texto-3);letter-spacing:0;margin-left:4px}
+  .lk .info{font-size:12.5px;color:var(--texto-3)}
+  .lk .pill{align-self:flex-start;margin-top:8px}
+  .lk svg{display:block;width:100%;height:34px;margin-top:10px}
+  .lk.zero{opacity:.7}
+
   /* mapa de calor */
   .calor{display:grid;grid-template-columns:38px repeat(24,minmax(0,1fr));gap:3px;font-size:11px;color:var(--texto-3)}
   .calor .h{text-align:center}
@@ -143,6 +155,7 @@
   @media (max-width:960px){
     .kpis{grid-template-columns:repeat(2,1fr)}
     .grade,.grade.tres{grid-template-columns:1fr}
+    .links-grade{grid-template-columns:repeat(2,1fr)}
     .kpi .val{font-size:28px}
     .calor{font-size:9px;gap:2px}
     .calor .c{height:18px}
@@ -239,6 +252,7 @@
 
     <section class="secao">
       <h2>Links</h2>
+      <div class="links-grade" id="cards-links"></div>
       <div class="grade">
         <div class="cartao">
           <h3>Cliques em cada link</h3>
@@ -425,6 +439,30 @@
       }).join('') + '</tbody></table>';
   }
 
+  // ---------- cartões por link ----------
+  function sparkline(vals, cor) {
+    var w = 200, h = 34, n = vals.length, mx = Math.max.apply(null, vals.concat([1]));
+    if (n < 2) return '';
+    var pts = vals.map(function (v, i) { return (i * w / (n - 1)).toFixed(1) + ',' + (h - 3 - (v / mx) * (h - 6)).toFixed(1); }).join(' ');
+    return '<svg viewBox="0 0 ' + w + ' ' + h + '" preserveAspectRatio="none" aria-hidden="true"><polyline points="' + pts + '" fill="none" stroke="' + cor + '" stroke-width="2" vector-effect="non-scaling-stroke" stroke-linejoin="round"/></svg>';
+  }
+  function cartoesLinks(d, chaves, unidade) {
+    var atual = {}, ant = {}, tot = 0;
+    (d.links || []).forEach(function (l) { atual[l.alvo] = l; tot += +l.cliques; });
+    (d.linksAnt || []).forEach(function (l) { ant[l.alvo] = l; });
+    var ms = {}; (d.linksSerie || []).forEach(function (s) { ms[chave(s.p, unidade) + '|' + s.alvo] = +s.cliques; });
+    var alvos = ORDEM_LINKS.slice(); Object.keys(atual).forEach(function (a) { if (alvos.indexOf(a) < 0) alvos.push(a); });
+    alvos.sort(function (x, y) { return (+((atual[y] || {}).cliques) || 0) - (+((atual[x] || {}).cliques) || 0); });
+    return alvos.map(function (a) {
+      var l = atual[a] || { cliques: 0, pessoas: 0 }, c = +l.cliques, cor = corLink(a), va = variacao(c, (ant[a] || {}).cliques);
+      return '<div class="lk' + (c ? '' : ' zero') + '"><div class="nm"><span class="dot" style="background:' + cor + '"></span>' + esc(nome(a)) + '</div>' +
+        '<div class="v num">' + fmt(c) + '<small>' + (c === 1 ? 'clique' : 'cliques') + '</small></div>' +
+        '<div class="info">' + fmt(l.pessoas) + ' ' + (+l.pessoas === 1 ? 'pessoa' : 'pessoas') + ' · ' + pctTxt(c, tot) + ' do total</div>' +
+        '<span class="pill ' + va.cls + '">' + va.txt + '</span>' +
+        sparkline(chaves.map(function (k) { return ms[k + '|' + a] || 0; }), cor) + '</div>';
+    }).join('');
+  }
+
   // ---------- frases de resumo ----------
   function gerarFrases(d) {
     var r = d.resumo || {}, a = d.anterior || {}, f = [];
@@ -482,6 +520,7 @@
       ]
     });
 
+    $('#cards-links').innerHTML = cartoesLinks(d, chaves, unidade);
     var L = d.links || [], totL = L.reduce(function (s, l) { return s + (+l.cliques); }, 0);
     $('#t-links').innerHTML = lista(L.map(function (l) {
       return { nome: nome(l.alvo), valor: +l.cliques, cor: corLink(l.alvo), cols: [fmt(l.cliques), fmt(l.pessoas), pctTxt(+l.cliques, totL)] };
@@ -648,8 +687,8 @@
         ], 714, 300) + '</div>' + pe + '</div>';
 
     var p2 = '<div class="r-pagina">' + cab('Links', 2) +
-      '<div class="r-bloco"><h3>Cliques em cada link</h3><p class="desc">Total de cliques e quantas pessoas diferentes clicaram em cada botão da página.</p>' +
-        lista(L.map(function (l) { return { nome: nome(l.alvo), valor: +l.cliques, cor: corLink(l.alvo), cols: [fmt(l.cliques), fmt(l.pessoas), pctTxt(+l.cliques, totL)] }; }), ['Link', 'Cliques', 'Pessoas', '% do total'], 'Nenhum clique no período.') + '</div>' +
+      '<div class="r-bloco"><h3>Cliques em cada link</h3><p class="desc">Cliques, pessoas diferentes que clicaram, participação no total e variação em relação ao período anterior.</p>' +
+        '<div class="links-grade">' + cartoesLinks(d, chaves, unidade) + '</div></div>' +
       '<div class="r-bloco"><h3>De onde vieram</h3><p class="desc">Canal que trouxe as pessoas até a página e quantos cliques elas geraram.</p>' +
         lista(O.map(function (o) { return { nome: o.origem, valor: +o.visitantes, cols: [fmt(o.visitantes), pctTxt(+o.visitantes, totO), fmt(o.cliques)] }; }), ['Canal', 'Pessoas', '%', 'Cliques']) + '</div>' +
       pe + '</div>';
@@ -711,6 +750,13 @@
     '#r-doc .calor .h{text-align:center}#r-doc .calor .d{font-weight:700;color:#4B5563}#r-doc .calor .c{height:18px;border-radius:3px;background:#F1F3F7}' +
     '#r-doc .escala{display:flex;align-items:center;gap:8px;margin-top:8px;font-size:10px;color:#6B7280}#r-doc .escala i{display:block;width:100px;height:7px;border-radius:4px;background:linear-gradient(90deg,#E4E7FF,#0909F8)}' +
     '#r-doc .funil{display:grid;gap:9px}#r-doc .funil .l{display:flex;justify-content:space-between;font-size:12px}' +
+    '#r-doc .links-grade{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:6px}' +
+    '#r-doc .lk{border:1px solid #E5E7EB;border-radius:10px;padding:10px 11px}' +
+    '#r-doc .lk .nm{font-size:10.5px;font-weight:700;color:#4B5563;min-height:28px;line-height:1.3;display:flex;align-items:flex-start}' +
+    '#r-doc .lk .nm .dot{margin-top:2px;flex:none}' +
+    '#r-doc .lk .v{font-size:20px;font-weight:800;line-height:1.2}#r-doc .lk .v small{font-size:10px;font-weight:600;color:#6B7280;margin-left:3px}' +
+    '#r-doc .lk .info{font-size:10px;color:#6B7280}' +
+    '#r-doc .lk svg{display:block;width:100%;height:26px;margin-top:6px}' +
     '#r-doc .r-metodo p{font-size:11px;color:#4B5563}' +
     '#r-doc .r-pe{position:absolute;left:40px;right:40px;bottom:24px;font-size:9.5px;color:#9CA3AF;border-top:1px solid #F1F3F7;padding-top:8px}';
 
