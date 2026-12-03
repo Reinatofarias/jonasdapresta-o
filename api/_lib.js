@@ -55,6 +55,33 @@ export async function db() {
       );
       CREATE INDEX IF NOT EXISTS eventos_ts_idx   ON eventos (ts);
       CREATE INDEX IF NOT EXISTS eventos_tipo_idx ON eventos (tipo, ts);
+
+      -- anotações no gráfico (ex.: "post sobre o Hospital Veterinário")
+      CREATE TABLE IF NOT EXISTS anotacoes (
+        id     bigserial PRIMARY KEY,
+        dia    date NOT NULL,
+        texto  text NOT NULL,
+        criado timestamptz NOT NULL DEFAULT now()
+      );
+      CREATE INDEX IF NOT EXISTS anotacoes_dia_idx ON anotacoes (dia);
+
+      -- número de membros dos grupos de WhatsApp, informado manualmente
+      CREATE TABLE IF NOT EXISTS grupos_membros (
+        id      bigserial PRIMARY KEY,
+        grupo   text NOT NULL,
+        dia     date NOT NULL,
+        membros integer NOT NULL,
+        criado  timestamptz NOT NULL DEFAULT now(),
+        UNIQUE (grupo, dia)
+      );
+
+      -- tentativas de login (IP guardado só como hash, para limitar tentativas)
+      CREATE TABLE IF NOT EXISTS tentativas_login (
+        ip_hash text NOT NULL,
+        ts      timestamptz NOT NULL DEFAULT now(),
+        ok      boolean NOT NULL DEFAULT false
+      );
+      CREATE INDEX IF NOT EXISTS tentativas_idx ON tentativas_login (ip_hash, ts);
     `).catch((e) => { pronto = null; throw e; });
   }
   await pronto;
@@ -115,4 +142,16 @@ export async function lerCorpo(req) {
   let total = 0;
   for await (const c of req) { total += c.length; if (total > 16384) break; partes.push(c); }
   try { return JSON.parse(Buffer.concat(partes).toString('utf8') || '{}'); } catch { return {}; }
+}
+
+// IP do visitante só para o limite de tentativas, transformado em hash (nunca guardado em texto)
+export function hashIp(req) {
+  const ip = String(req.headers['x-forwarded-for'] || req.socket?.remoteAddress || '').split(',')[0].trim();
+  return crypto.createHmac('sha256', process.env.PAINEL_SEGREDO || 'x').update(ip).digest('hex').slice(0, 32);
+}
+
+// Retenção: eventos detalhados com mais de 13 meses são apagados (os totais já foram usados nos relatórios)
+export async function limparAntigos(pool) {
+  await pool.query(`DELETE FROM eventos WHERE ts < now() - interval '13 months'`);
+  await pool.query(`DELETE FROM tentativas_login WHERE ts < now() - interval '30 days'`);
 }

@@ -31,3 +31,10 @@ Cada link tem `data-track`. Se o Meta Pixel ou o GA4 estiverem no `<head>`, cada
 
 ## Paleta
 Azul elétrico #0909F8 · Azul profundo #001DB0 · Ciano #00BBFF · Amarelo #FFF200 · Branco #FFFFFF · Preto #000000
+
+## Painel administrativo
+- Endereço: `/painel-administrativo` (senha em `PAINEL_SENHA` nas variáveis da Vercel)
+- Anotações no gráfico, contagem de membros dos grupos, relatório em PDF (4 páginas A4) e planilha CSV
+- Login limitado a 5 tentativas erradas a cada 15 minutos (IP guardado só como hash)
+- Retenção: eventos detalhados com mais de 13 meses são apagados automaticamente
+- Página `/privacidade` explica a medição (LGPD)

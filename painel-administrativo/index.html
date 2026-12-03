@@ -137,6 +137,31 @@
   .lk svg{display:block;width:100%;height:34px;margin-top:10px}
   .lk.zero{opacity:.7}
 
+  /* anotações e grupos */
+  .form-linha{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:14px;padding-top:14px;border-top:1px solid var(--linha-2)}
+  .form-linha input,.form-linha select{border:1px solid #D1D5DB;border-radius:8px;padding:8px 10px;font-size:14px;background:#fff}
+  .form-linha input[type=text]{flex:1;min-width:200px}
+  .form-linha input[type=number]{width:120px}
+  .form-linha .btn{padding:8px 14px}
+  .form-msg{font-size:13px;color:var(--texto-3);width:100%}
+  .notas{list-style:none;margin-top:12px;display:grid;gap:6px}
+  .notas li{display:flex;align-items:center;gap:10px;font-size:14px}
+  .notas .tag{flex:none;display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:#111827;color:#fff;font-size:11.5px;font-weight:800}
+  .notas .dt{flex:none;color:var(--texto-3);font-variant-numeric:tabular-nums;width:46px}
+  .notas .x,.hist .x{margin-left:auto;border:0;background:none;color:var(--texto-3);cursor:pointer;font-size:13px;padding:2px 6px;border-radius:6px}
+  .notas .x:hover,.hist .x:hover{color:var(--desce);background:var(--desce-bg)}
+  .grp{display:flex;flex-direction:column}
+  .grp .v{font-size:34px;font-weight:800;letter-spacing:-.02em;line-height:1.15;margin-top:6px}
+  .grp .v small{font-size:14px;font-weight:600;color:var(--texto-3);margin-left:4px;letter-spacing:0}
+  .grp .info{font-size:13.5px;color:var(--texto-2);margin-top:6px;display:grid;gap:3px}
+  .grp .info b{font-variant-numeric:tabular-nums}
+  .grp svg{display:block;width:100%;height:60px;margin-top:12px}
+  .hist{width:100%;border-collapse:collapse;margin-top:10px;font-size:13px}
+  .hist td{padding:6px 0;border-bottom:1px solid var(--linha-2)}
+  .hist td.n{text-align:right;font-variant-numeric:tabular-nums}
+  details.hist-box{margin-top:12px}
+  details.hist-box summary{cursor:pointer;font-size:13px;color:var(--texto-2);font-weight:600}
+
   /* mapa de calor */
   .calor{display:grid;grid-template-columns:38px repeat(24,minmax(0,1fr));gap:3px;font-size:11px;color:var(--texto-3)}
   .calor .h{text-align:center}
@@ -247,6 +272,12 @@
         <h3>Pessoas e cliques <span class="sec" id="lbl-agrupar" style="font-weight:500;color:var(--texto-3)"></span></h3>
         <p class="desc">Quantas pessoas abriram a página e quantos cliques os links receberam em cada período.</p>
         <div class="corpo graf"><canvas id="g-serie" aria-label="Gráfico de pessoas e cliques ao longo do tempo"></canvas></div>
+        <ul class="notas" id="notas"></ul>
+        <form class="form-linha" id="form-nota">
+          <input type="date" id="nota-dia" required aria-label="Data da anotação">
+          <input type="text" id="nota-texto" maxlength="140" placeholder="Anotar o que aconteceu (ex.: post sobre o Hospital Veterinário)" required aria-label="Texto da anotação">
+          <button class="btn sec" type="submit">Adicionar anotação</button>
+        </form>
       </div>
     </section>
 
@@ -264,6 +295,25 @@
           <p class="desc">Como cada link se comportou em cada período.</p>
           <div class="corpo graf"><canvas id="g-links-serie" aria-label="Cliques por link ao longo do tempo"></canvas></div>
         </div>
+      </div>
+    </section>
+
+    <section class="secao">
+      <h2>Grupos de WhatsApp</h2>
+      <div class="grade" id="grupos"></div>
+      <div class="cartao" style="margin-top:12px">
+        <h3>Registrar número de membros</h3>
+        <p class="desc">Uma vez por semana, anote quantos membros cada grupo tem. O painel calcula o crescimento.</p>
+        <form class="form-linha" id="form-grupo" style="border-top:0;padding-top:0">
+          <select id="g-grupo" aria-label="Grupo">
+            <option value="grupo_time_do_jonas">Grupo #TimeDoJonas</option>
+            <option value="grupo_jonas_pelos_pets">Grupo Jonas pelos Pets</option>
+          </select>
+          <input type="date" id="g-dia" required aria-label="Data">
+          <input type="number" id="g-membros" min="0" max="100000" placeholder="Membros" required aria-label="Número de membros">
+          <button class="btn sec" type="submit">Salvar</button>
+          <span class="form-msg" id="g-msg"></span>
+        </form>
       </div>
     </section>
 
@@ -337,7 +387,7 @@
   var pct = function (a, b) { return b ? Math.round((a / b) * 1000) / 10 : 0; };
   var pctTxt = function (a, b) { return pct(a, b).toLocaleString('pt-BR') + '%'; };
   var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
-  var graficos = {}, ultimo = null, frasesAtuais = [];
+  var graficos = {}, ultimo = null, frasesAtuais = [], notas = [], gruposReg = [];
 
   // ---------- login ----------
   $('#form-login').addEventListener('submit', function (e) {
@@ -405,9 +455,40 @@
     }).then(function (d) {
       if (d.semBanco) return aviso('O banco de dados ainda não está conectado. Os números aparecem assim que ele estiver ligado.');
       if (d.erro) return aviso(d.erro);
-      aviso(''); ultimo = d; desenhar(d);
+      aviso(''); ultimo = d;
+      return carregarExtras().then(function () { desenhar(d); });
     }).catch(function (e) { if (e !== 0) aviso('Não foi possível carregar os dados agora.'); });
   }
+  function carregarExtras() {
+    var a = fetch('/api/painel/anotacoes?ini=' + isoDia(periodo.ini) + '&fim=' + isoDia(addD(periodo.fim, -1)), { credentials: 'same-origin' })
+      .then(function (r) { return r.json(); }).then(function (j) { notas = j.anotacoes || []; }).catch(function () { notas = []; });
+    var g = fetch('/api/painel/grupos', { credentials: 'same-origin' })
+      .then(function (r) { return r.json(); }).then(function (j) { gruposReg = j.registros || []; }).catch(function () { gruposReg = []; });
+    return Promise.all([a, g]);
+  }
+  function enviarJSON(url, metodo, corpo) {
+    return fetch(url, { method: metodo, credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: corpo ? JSON.stringify(corpo) : undefined })
+      .then(function (r) { return r.json().then(function (j) { if (!r.ok) throw new Error(j.erro || 'Falha'); return j; }); });
+  }
+  $('#nota-dia').value = isoDia(new Date()); $('#g-dia').value = isoDia(new Date());
+  $('#form-nota').addEventListener('submit', function (e) {
+    e.preventDefault();
+    enviarJSON('/api/painel/anotacoes', 'POST', { dia: $('#nota-dia').value, texto: $('#nota-texto').value })
+      .then(function () { $('#nota-texto').value = ''; carregar(); }).catch(function (er) { aviso(er.message); });
+  });
+  $('#notas').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-del-nota]'); if (!b) return;
+    enviarJSON('/api/painel/anotacoes?id=' + b.dataset.delNota, 'DELETE').then(carregar).catch(function (er) { aviso(er.message); });
+  });
+  $('#form-grupo').addEventListener('submit', function (e) {
+    e.preventDefault(); $('#g-msg').textContent = '';
+    enviarJSON('/api/painel/grupos', 'POST', { grupo: $('#g-grupo').value, dia: $('#g-dia').value, membros: $('#g-membros').value })
+      .then(function () { $('#g-membros').value = ''; $('#g-msg').textContent = 'Salvo.'; carregar(); }).catch(function (er) { $('#g-msg').textContent = er.message; });
+  });
+  $('#grupos').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-del-grupo]'); if (!b) return;
+    enviarJSON('/api/painel/grupos?id=' + b.dataset.delGrupo, 'DELETE').then(carregar).catch(function (er) { aviso(er.message); });
+  });
   function aviso(t) { var a = $('#aviso'); a.textContent = t; a.classList.toggle('oculto', !t); }
 
   // ---------- componentes ----------
@@ -463,6 +544,83 @@
     }).join('');
   }
 
+  // ---------- anotações ----------
+  function chaveDeDia(dia, u) {
+    if (u === 'hora') return null;
+    if (u === 'mes') return dia.slice(0, 7);
+    if (u === 'ano') return dia.slice(0, 4);
+    if (u === 'semana') { var dt = new Date(dia + 'T00:00:00'); return isoDia(addD(dt, -((dt.getDay() + 6) % 7))); }
+    return dia;
+  }
+  function marcasNotas(chaves, u) {
+    var m = [];
+    notas.forEach(function (n, i) { var k = chaveDeDia(n.dia, u), idx = k ? chaves.indexOf(k) : -1; if (idx > -1) m.push({ idx: idx, num: i + 1 }); });
+    return m;
+  }
+  var pluginNotas = {
+    id: 'notas',
+    afterDatasetsDraw: function (chart, args, opt) {
+      var marcas = opt && opt.marcas; if (!marcas || !marcas.length) return;
+      var ctx = chart.ctx, x = chart.scales.x, area = chart.chartArea;
+      ctx.save();
+      marcas.forEach(function (m) {
+        var px = x.getPixelForValue(m.idx);
+        ctx.strokeStyle = 'rgba(17,24,39,.45)'; ctx.setLineDash([4, 4]); ctx.lineWidth = 1;
+        ctx.beginPath(); ctx.moveTo(px, area.top + 12); ctx.lineTo(px, area.bottom); ctx.stroke(); ctx.setLineDash([]);
+        ctx.fillStyle = '#111827'; ctx.beginPath(); ctx.arc(px, area.top + 8, 8, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#fff'; ctx.font = '700 10px Jakarta, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillText(String(m.num), px, area.top + 8.5);
+      });
+      ctx.restore();
+    }
+  };
+  function listaNotas(editar) {
+    if (!notas.length) return editar ? '<li style="color:var(--texto-3);font-size:13.5px">Nenhuma anotação neste período.</li>' : '';
+    return notas.map(function (n, i) {
+      return '<li><span class="tag">' + (i + 1) + '</span><span class="dt">' + n.dia.slice(8, 10) + '/' + n.dia.slice(5, 7) + '</span><span>' + esc(n.texto) + '</span>' +
+        (editar ? '<button class="x" type="button" data-del-nota="' + n.id + '" aria-label="Apagar anotação">apagar</button>' : '') + '</li>';
+    }).join('');
+  }
+
+  // ---------- grupos ----------
+  var GRUPOS = [['grupo_time_do_jonas', 'Grupo #TimeDoJonas'], ['grupo_jonas_pelos_pets', 'Grupo Jonas pelos Pets']];
+  function resumoGrupo(g, d) {
+    var regs = gruposReg.filter(function (r) { return r.grupo === g; });
+    var iniK = isoDia(periodo.ini), fimK = isoDia(addD(periodo.fim, -1));
+    var ate = function (k) { var x = null; regs.forEach(function (r) { if (r.dia <= k) x = r; }); return x; };
+    var atual = ate(fimK), antes = ate(isoDia(addD(periodo.ini, -1)));
+    var noPeriodo = regs.filter(function (r) { return r.dia >= iniK && r.dia <= fimK; });
+    var base = antes || noPeriodo[0] || null;
+    var cresc = atual && base && base !== atual ? atual.membros - base.membros : null;
+    var cl = (d.links || []).filter(function (l) { return l.alvo === g; })[0] || { cliques: 0, pessoas: 0 };
+    return { regs: regs, atual: atual, base: base, cresc: cresc, cliques: +cl.cliques, pessoas: +cl.pessoas };
+  }
+  function linhaGrupo(regs, cor) {
+    if (regs.length < 2) return '';
+    var w = 300, h = 60, mn = Math.min.apply(null, regs.map(function (r) { return r.membros; })), mx = Math.max.apply(null, regs.map(function (r) { return r.membros; }));
+    var t0 = new Date(regs[0].dia).getTime(), t1 = new Date(regs[regs.length - 1].dia).getTime() || t0 + 1, span = (t1 - t0) || 1, rg = (mx - mn) || 1;
+    var pts = regs.map(function (r) { return ((new Date(r.dia).getTime() - t0) / span * (w - 8) + 4).toFixed(1) + ',' + (h - 6 - ((r.membros - mn) / rg) * (h - 14)).toFixed(1); }).join(' ');
+    return '<svg viewBox="0 0 ' + w + ' ' + h + '" preserveAspectRatio="none" aria-hidden="true"><polyline points="' + pts + '" fill="none" stroke="' + cor + '" stroke-width="2.5" vector-effect="non-scaling-stroke" stroke-linejoin="round"/></svg>';
+  }
+  function cartaoGrupo(g, rotuloG, d, editar) {
+    var r = resumoGrupo(g, d), cor = corLink(g);
+    var membros = r.atual ? fmt(r.atual.membros) : '—';
+    var crescTxt = r.cresc == null ? 'registre pelo menos duas contagens para ver o crescimento'
+      : (r.cresc >= 0 ? '+' : '') + fmt(r.cresc) + ' membros' + (r.base && r.base.membros ? ' (' + (r.cresc >= 0 ? '+' : '') + pct(r.cresc, r.base.membros).toLocaleString('pt-BR') + '%)' : '') + ' no período';
+    var html = '<div class="cartao grp"><h3><span class="dot" style="background:' + cor + '"></span>' + rotuloG + '</h3>' +
+      '<div class="v num">' + membros + '<small>membros</small></div>' +
+      '<div class="info"><span>' + (r.cresc == null ? '<span style="color:var(--texto-3)">' + crescTxt + '</span>' : 'Crescimento: <b>' + crescTxt + '</b>') + '</span>' +
+      '<span>Cliques para entrar no período: <b>' + fmt(r.cliques) + '</b> (' + fmt(r.pessoas) + ' pessoas)</span>' +
+      (r.atual ? '<span style="color:var(--texto-3)">Última contagem: ' + r.atual.dia.split('-').reverse().join('/') + '</span>' : '') + '</div>' +
+      linhaGrupo(r.regs, cor);
+    if (editar && r.regs.length) {
+      html += '<details class="hist-box"><summary>Ver contagens registradas (' + r.regs.length + ')</summary><table class="hist">' +
+        r.regs.slice().reverse().map(function (x) { return '<tr><td>' + x.dia.split('-').reverse().join('/') + '</td><td class="n">' + fmt(x.membros) + '</td><td class="n"><button class="x" type="button" data-del-grupo="' + x.id + '">apagar</button></td></tr>'; }).join('') +
+        '</table></details>';
+    }
+    return html + '</div>';
+  }
+
   // ---------- frases de resumo ----------
   function gerarFrases(d) {
     var r = d.resumo || {}, a = d.anterior || {}, f = [];
@@ -476,13 +634,14 @@
     var L = d.links || [], tot = L.reduce(function (s, l) { return s + (+l.cliques); }, 0);
     if (L.length) f.push('O link mais clicado foi <b>' + esc(nome(L[0].alvo)) + '</b>, com ' + fmt(L[0].cliques) + ' cliques (' + pctTxt(+L[0].cliques, tot) + ' do total).');
     var grupos = L.filter(function (l) { return /^grupo_/.test(l.alvo); }).reduce(function (s, l) { return s + (+l.pessoas); }, 0);
-    if (grupos) f.push('<b>' + fmt(grupos) + '</b> ' + (grupos === 1 ? 'clique de pessoa foi' : 'pessoas clicaram') + ' para entrar nos grupos de WhatsApp.');
+    if (grupos) f.push('<b>' + fmt(grupos) + (grupos === 1 ? ' pessoa clicou' : ' pessoas clicaram') + '</b> para entrar nos grupos de WhatsApp.');
     var O = d.origens || [], totO = O.reduce(function (s, o) { return s + (+o.visitantes); }, 0);
     if (O.length) f.push('A maior parte do público veio de <b>' + esc(O[0].origem) + '</b> (' + pctTxt(+O[0].visitantes, totO) + ').');
     var C = (d.cidades || []).filter(function (c) { return c.cidade !== 'Não identificada'; });
     if (C.length) f.push('A cidade com mais acessos foi <b>' + esc(C[0].cidade) + '</b>' + (C[1] ? ', seguida de ' + esc(C[1].cidade) : '') + '.');
     var H = d.horas || [];
     if (H.length) { var top = H.slice().sort(function (x, y) { return y.n - x.n; })[0]; f.push('O pico de acessos foi às <b>' + DIAS_LONGO[top.dia] + 's, por volta das ' + top.hora + 'h</b>.'); }
+    GRUPOS.forEach(function (g) { var rg = resumoGrupo(g[0], d); if (rg.cresc != null && rg.cresc !== 0) f.push('O ' + g[1] + ' ' + (rg.cresc > 0 ? 'ganhou <b>' + fmt(rg.cresc) + ' membros</b>' : 'perdeu ' + fmt(-rg.cresc) + ' membros') + ' no período e hoje tem ' + fmt(rg.atual.membros) + '.'); });
     var D = d.dispositivos || [], totD = D.reduce(function (s, x) { return s + (+x.visitantes); }, 0);
     var cel = D.filter(function (x) { return x.nome === 'Celular'; })[0];
     if (cel) f.push('<b>' + pctTxt(+cel.visitantes, totD) + '</b> dos acessos foram pelo celular.');
@@ -518,7 +677,9 @@
         { label: 'Pessoas que acessaram', data: chaves.map(function (k) { return +(mapa[k] || {}).visitantes || 0; }), borderColor: '#1F3BF0', backgroundColor: 'rgba(31,59,240,.08)', fill: true },
         { label: 'Cliques nos links', data: chaves.map(function (k) { return +(mapa[k] || {}).cliques || 0; }), borderColor: '#f47230', backgroundColor: 'transparent', fill: false }
       ]
-    });
+    }, null, { notas: { marcas: marcasNotas(chaves, unidade) } });
+    $('#notas').innerHTML = listaNotas(true);
+    $('#grupos').innerHTML = GRUPOS.map(function (g) { return cartaoGrupo(g[0], g[1], d, true); }).join('');
 
     $('#cards-links').innerHTML = cartoesLinks(d, chaves, unidade);
     var L = d.links || [], totL = L.reduce(function (s, l) { return s + (+l.cliques); }, 0);
@@ -611,8 +772,8 @@
     return k;
   }
 
-  function grafico(id, tipo, dados, extra) {
-    if (!window.Chart) return setTimeout(function () { grafico(id, tipo, dados, extra); }, 150);
+  function grafico(id, tipo, dados, extra, pluginsOpt) {
+    if (!window.Chart) return setTimeout(function () { grafico(id, tipo, dados, extra, pluginsOpt); }, 150);
     if (graficos[id]) graficos[id].destroy();
     Chart.defaults.font.family = 'Jakarta, system-ui, sans-serif';
     Chart.defaults.color = '#6B7280';
@@ -628,11 +789,13 @@
     };
     if (extra) for (var k in extra) op[k] = extra[k];
     if (op.scales && op.scales.x) { op.scales.x.ticks = op.scales.x.ticks || { maxRotation: 0, autoSkipPadding: 12 }; }
-    graficos[id] = new Chart(document.getElementById(id), { type: tipo, data: dados, options: op });
+    if (pluginsOpt) for (var pk in pluginsOpt) op.plugins[pk] = pluginsOpt[pk];
+    if (pluginsOpt && pluginsOpt.notas && pluginsOpt.notas.marcas.length) op.layout = { padding: { top: 6 } };
+    graficos[id] = new Chart(document.getElementById(id), { type: tipo, data: dados, options: op, plugins: pluginsOpt && pluginsOpt.notas ? [pluginNotas] : [] });
   }
 
   // ================= RELATÓRIO EM PDF (layout próprio para A4) =================
-  function svgLinha(rot, series, w, h) {
+  function svgLinha(rot, series, w, h, marcas) {
     var pl = 36, pr = 10, pt = 10, pb = 26, W = w - pl - pr, H = h - pt - pb;
     var mx = 1; series.forEach(function (s) { s.data.forEach(function (v) { if (v > mx) mx = v; }); });
     var passo = Math.pow(10, Math.floor(Math.log10(mx))), topo = Math.ceil(mx / passo) * passo; if (topo < 4) topo = 4;
@@ -645,6 +808,11 @@
       var pts = s.data.map(function (v, i) { return x(i).toFixed(1) + ',' + y(v).toFixed(1); }).join(' ');
       if (s.area) g += '<polygon points="' + x(0) + ',' + y(0) + ' ' + pts + ' ' + x(n - 1) + ',' + y(0) + '" fill="' + s.cor + '" opacity=".08"/>';
       g += '<polyline points="' + pts + '" fill="none" stroke="' + s.cor + '" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>';
+    });
+    (marcas || []).forEach(function (m) {
+      var px = x(m.idx);
+      g += '<line x1="' + px + '" x2="' + px + '" y1="' + (pt + 14) + '" y2="' + (pt + H) + '" stroke="#111827" stroke-opacity=".45" stroke-dasharray="4 4"/>' +
+        '<circle cx="' + px + '" cy="' + (pt + 7) + '" r="7.5" fill="#111827"/><text x="' + px + '" y="' + (pt + 10.5) + '" font-size="9.5" font-weight="700" fill="#fff" text-anchor="middle">' + m.num + '</text>';
     });
     return g + '</svg>';
   }
@@ -684,11 +852,14 @@
         svgLinha(rot, [
           { cor: '#1F3BF0', area: true, data: chaves.map(function (kk) { return +(mapa[kk] || {}).visitantes || 0; }) },
           { cor: '#f47230', data: chaves.map(function (kk) { return +(mapa[kk] || {}).cliques || 0; }) }
-        ], 714, 300) + '</div>' + pe + '</div>';
+        ], 714, notas.length ? 250 : 300, marcasNotas(chaves, unidade)) +
+        (notas.length ? '<ul class="r-notas">' + listaNotas(false) + '</ul>' : '') + '</div>' + pe + '</div>';
 
     var p2 = '<div class="r-pagina">' + cab('Links', 2) +
       '<div class="r-bloco"><h3>Cliques em cada link</h3><p class="desc">Cliques, pessoas diferentes que clicaram, participação no total e variação em relação ao período anterior.</p>' +
         '<div class="links-grade">' + cartoesLinks(d, chaves, unidade) + '</div></div>' +
+      (gruposReg.length ? '<div class="r-bloco"><h3>Grupos de WhatsApp</h3><p class="desc">Membros na última contagem do período, crescimento e cliques para entrar.</p><div class="r-grupos">' +
+        GRUPOS.map(function (g) { return cartaoGrupo(g[0], g[1], d, false); }).join('') + '</div></div>' : '') +
       '<div class="r-bloco"><h3>De onde vieram</h3><p class="desc">Canal que trouxe as pessoas até a página e quantos cliques elas geraram.</p>' +
         lista(O.map(function (o) { return { nome: o.origem, valor: +o.visitantes, cols: [fmt(o.visitantes), pctTxt(+o.visitantes, totO), fmt(o.cliques)] }; }), ['Canal', 'Pessoas', '%', 'Cliques']) + '</div>' +
       pe + '</div>';
@@ -757,6 +928,16 @@
     '#r-doc .lk .v{font-size:20px;font-weight:800;line-height:1.2}#r-doc .lk .v small{font-size:10px;font-weight:600;color:#6B7280;margin-left:3px}' +
     '#r-doc .lk .info{font-size:10px;color:#6B7280}' +
     '#r-doc .lk svg{display:block;width:100%;height:26px;margin-top:6px}' +
+    '#r-doc .r-notas{list-style:none;margin-top:8px;display:grid;gap:4px}' +
+    '#r-doc .r-notas li{display:flex;gap:8px;align-items:center;font-size:11px}' +
+    '#r-doc .r-notas .tag{flex:none;display:inline-grid;place-items:center;width:16px;height:16px;border-radius:50%;background:#111827;color:#fff;font-size:9px;font-weight:800}' +
+    '#r-doc .r-notas .dt{flex:none;color:#6B7280;width:34px}' +
+    '#r-doc .r-grupos{display:grid;grid-template-columns:1fr 1fr;gap:10px}' +
+    '#r-doc .r-grupos .cartao{border:1px solid #E5E7EB;border-radius:10px;padding:12px}' +
+    '#r-doc .r-grupos h3{font-size:12px;display:flex;align-items:center}' +
+    '#r-doc .r-grupos .v{font-size:22px;font-weight:800;line-height:1.2;margin-top:4px}#r-doc .r-grupos .v small{font-size:10px;color:#6B7280;margin-left:3px}' +
+    '#r-doc .r-grupos .info{display:grid;gap:2px;font-size:10.5px;color:#4B5563;margin-top:4px}' +
+    '#r-doc .r-grupos svg{display:block;width:100%;height:36px;margin-top:6px}' +
     '#r-doc .r-metodo p{font-size:11px;color:#4B5563}' +
     '#r-doc .r-pe{position:absolute;left:40px;right:40px;bottom:24px;font-size:9.5px;color:#9CA3AF;border-top:1px solid #F1F3F7;padding-top:8px}';
 
