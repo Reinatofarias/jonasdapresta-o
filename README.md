@@ -27,7 +27,7 @@ Entrada do topo (portal → Jonas sobe → fotos), parallax no scroll, revelaç�
 Exporte em 1920×1080 ou 1600×900 (16:9), salve em `img/` com o mesmo nome e faça commit.
 
 ## Rastreamento
-Cada link tem `data-track`. Se o Meta Pixel ou o GA4 estiverem no `<head>`, cada clique dispara `CliqueLink` (Pixel) e `clique_link` (GA4) com o nome do link.
+Cada link tem `data-track`. O Meta Pixel (ID 3025580221137652, conjunto "Pixel - Jonas da Prestação (site)") está no `<head>` do `index.html`: dispara `PageView` ao abrir e `CliqueLink` a cada clique, com o nome do link. Se o GA4 for adicionado, cada clique também dispara `clique_link`.
 
 ## Paleta
 Azul elétrico #0909F8 · Azul profundo #001DB0 · Ciano #00BBFF · Amarelo #FFF200 · Branco #FFFFFF · Preto #000000
