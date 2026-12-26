@@ -148,7 +148,6 @@
   .form-linha input,.form-linha select{border:1px solid #D1D5DB;border-radius:8px;padding:8px 10px;font-size:14px;background:#fff}
   .form-linha input[type=text]{flex:1;min-width:200px}
   .form-linha input[type=number]{width:120px}
-  #form-seg input[type=number]{width:150px}
   .form-linha .btn{padding:8px 14px}
   .form-msg{font-size:13px;color:var(--texto-3);width:100%}
   .notas{list-style:none;margin-top:12px;display:grid;gap:6px}
@@ -320,14 +319,10 @@
         <p class="desc" id="seg-desc"></p>
         <div class="corpo graf" id="seg-graf"><canvas id="g-seguidores" aria-label="Gráfico de novos seguidores por dia"></canvas></div>
         <div id="seg-hist"></div>
-        <form class="form-linha" id="form-seg">
-          <input type="date" id="s-dia" min="2026-12-18" required aria-label="Data">
-          <input type="number" id="s-novos" min="0" placeholder="Novos no dia" required aria-label="Novos seguidores no dia">
-          <input type="number" id="s-anuncios" min="0" placeholder="Dos anúncios" required aria-label="Seguidores vindos dos anúncios">
-          <input type="number" id="s-total" min="0" placeholder="Total do perfil" aria-label="Total de seguidores do perfil (opcional)">
-          <button class="btn sec" type="submit">Salvar dia</button>
-          <span class="form-msg" id="s-msg"></span>
-        </form>
+        <div class="form-linha">
+          <button class="btn sec" id="btn-seg" type="button">Atualizar agora</button>
+          <span class="form-msg" id="s-msg" role="status" style="width:auto;flex:1"></span>
+        </div>
       </div>
     </section>
 
@@ -421,7 +416,7 @@
   var pct = function (a, b) { return b ? Math.round((a / b) * 1000) / 10 : 0; };
   var pctTxt = function (a, b) { return pct(a, b).toLocaleString('pt-BR') + '%'; };
   var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
-  var graficos = {}, ultimo = null, frasesAtuais = [], notas = [], gruposReg = [], segReg = [], segInicio = '2026-12-18';
+  var graficos = {}, ultimo = null, frasesAtuais = [], notas = [], gruposReg = [], segReg = [], segInicio = '2026-12-18', segAtualizado = null;
 
   // ---------- login ----------
   $('#form-login').addEventListener('submit', function (e) {
@@ -504,7 +499,7 @@
     var g = fetch('/api/painel/grupos', { credentials: 'same-origin' })
       .then(function (r) { return r.json(); }).then(function (j) { gruposReg = j.registros || []; }).catch(function () { gruposReg = []; });
     var s = fetch('/api/painel/seguidores', { credentials: 'same-origin' })
-      .then(function (r) { return r.json(); }).then(function (j) { segReg = j.registros || []; if (j.inicio) segInicio = j.inicio; }).catch(function () { segReg = []; });
+      .then(function (r) { return r.json(); }).then(function (j) { segReg = j.registros || []; segAtualizado = j.atualizado || null; if (j.inicio) segInicio = j.inicio; }).catch(function () { segReg = []; });
     return Promise.all([a, g, s]);
   }
   function enviarJSON(url, metodo, corpo) {
@@ -530,16 +525,10 @@
     var b = e.target.closest('[data-del-grupo]'); if (!b) return;
     enviarJSON('/api/painel/grupos?id=' + b.dataset.delGrupo, 'DELETE').then(carregar).catch(function (er) { aviso(er.message); });
   });
-  $('#s-dia').value = isoDia(addD(new Date(), -1));
-  $('#form-seg').addEventListener('submit', function (e) {
-    e.preventDefault(); $('#s-msg').textContent = '';
-    enviarJSON('/api/painel/seguidores', 'POST', { registros: [{ dia: $('#s-dia').value, novos: $('#s-novos').value, anuncios: $('#s-anuncios').value, total: $('#s-total').value }] })
-      .then(function () { ['#s-novos', '#s-anuncios', '#s-total'].forEach(function (s) { $(s).value = ''; }); $('#s-msg').textContent = 'Salvo.'; carregar(); })
-      .catch(function (er) { $('#s-msg').textContent = er.message; });
-  });
-  $('#seg-hist').addEventListener('click', function (e) {
-    var b = e.target.closest('[data-del-seg]'); if (!b) return;
-    enviarJSON('/api/painel/seguidores?dia=' + b.dataset.delSeg, 'DELETE').then(carregar).catch(function (er) { aviso(er.message); });
+  $('#btn-seg').addEventListener('click', function () {
+    var b = $('#btn-seg'); b.disabled = true; $('#s-msg').textContent = 'Buscando na Meta…';
+    enviarJSON('/api/painel/seguidores', 'POST').then(carregar)
+      .catch(function (er) { $('#s-msg').textContent = er.message; }).then(function () { b.disabled = false; });
   });
   function aviso(t) { var a = $('#aviso'); a.textContent = t; a.classList.toggle('oculto', !t); }
 
@@ -703,8 +692,9 @@
         { label: 'Outros caminhos', data: s.regs.map(function (r) { return Math.max(0, r.novos - r.anuncios); }), backgroundColor: COR_OUTROS, borderRadius: 3, maxBarThickness: 56 }
       ]
     }, { scales: { x: { stacked: true, grid: { display: false } }, y: { stacked: true, beginAtZero: true, ticks: { precision: 0 }, grid: { color: '#EEF0F4' } } } });
-    $('#seg-hist').innerHTML = !n ? '' : '<details class="hist-box"><summary>Ver dias registrados (' + n + ')</summary><table class="hist"><tr><td>Dia</td><td class="n">Novos</td><td class="n">Dos anúncios</td><td></td></tr>' +
-      s.regs.slice().reverse().map(function (r) { return '<tr><td>' + diaBr(r.dia) + '</td><td class="n">' + fmt(r.novos) + '</td><td class="n">' + fmt(r.anuncios) + '</td><td class="n"><button class="x" type="button" data-del-seg="' + r.dia + '">apagar</button></td></tr>'; }).join('') + '</table></details>';
+    $('#seg-hist').innerHTML = !n ? '' : '<details class="hist-box"><summary>Ver dias registrados (' + n + ')</summary><table class="hist"><tr><td>Dia</td><td class="n">Novos</td><td class="n">Dos anúncios</td></tr>' +
+      s.regs.slice().reverse().map(function (r) { return '<tr><td>' + diaBr(r.dia) + '</td><td class="n">' + fmt(r.novos) + '</td><td class="n">' + fmt(r.anuncios) + '</td></tr>'; }).join('') + '</table></details>';
+    $('#s-msg').textContent = 'Atualização automática todos os dias.' + (segAtualizado ? ' Última: ' + new Date(segAtualizado).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' }) + '.' : '');
   }
   function relatorioSeguidores() {
     var s = resumoSeguidores(); if (!s.regs.length) return '';

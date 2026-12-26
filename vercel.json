@@ -51,5 +51,21 @@
         }
       ]
     }
-  ]
+  ],
+  "functions": {
+    "api/atualizar-seguidores.js": {
+      "experimentalTriggers": [
+        {
+          "type": "schedule/v1beta"
+        }
+      ]
+    }
+  },
+  "schedules": {
+    "atualizar-seguidores": {
+      "schedule": "0 9,15,21 * * *",
+      "timezone": "America/Recife",
+      "function": "api/atualizar-seguidores"
+    }
+  }
 }

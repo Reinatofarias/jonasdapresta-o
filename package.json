@@ -2,8 +2,12 @@
   "name": "jonas-da-prestacao",
   "private": true,
   "type": "module",
-  "engines": { "node": ">=22" },
+  "engines": {
+    "node": ">=22"
+  },
   "dependencies": {
+    "@vercel/oidc": "^6.0.8",
+    "@vercel/schedules": "^0.1.0",
     "pg": "^8.13.1"
   }
 }

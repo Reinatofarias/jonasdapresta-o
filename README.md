@@ -36,7 +36,7 @@ Azul elétrico #0909F8 · Azul profundo #001DB0 · Ciano #00BBFF · Amarelo #FFF
 - Endereço: `/painel-administrativo` (senha em `PAINEL_SENHA` nas variáveis da Vercel)
 - Relatório mensal: escolha o mês e baixe o PDF (compara com o mês anterior inteiro)
 - Anotações no gráfico, contagem de membros dos grupos, relatório em PDF (4 páginas A4, mais uma de seguidores quando há registros) e planilha CSV
-- Seguidores do Instagram por dia desde 18/12/2026 (início das campanhas): novos no dia vêm do Meta Business Suite (Insights > Público > Tendências) e os dos anúncios da coluna "Seguidores no Instagram" do Gerenciador; lançados no próprio painel
+- Seguidores do Instagram por dia desde 18/12/2026 (início das campanhas): atualizados sozinhos às 9h, 15h e 21h (Vercel Schedules) ou pelo botão "Atualizar agora". Os números vêm da Meta pelo Origo OS (`/api/metricas/seguidores`), que reconhece este projeto pelo token OIDC da Vercel; nenhuma chave da Meta fica neste site
 - Login limitado a 5 tentativas erradas a cada 15 minutos (IP guardado só como hash)
 - Retenção: eventos detalhados com mais de 13 meses são apagados automaticamente
 - Página `/privacidade` explica a medição (LGPD)
