@@ -75,6 +75,15 @@ export async function db() {
         UNIQUE (grupo, dia)
       );
 
+      -- seguidores do Instagram por dia, lidos no Meta Business
+      CREATE TABLE IF NOT EXISTS seguidores_ig (
+        dia      date PRIMARY KEY,
+        novos    integer NOT NULL,       -- começaram a seguir no dia (perfil inteiro)
+        anuncios integer NOT NULL,       -- parte que a Meta atribui aos anúncios
+        total    integer,                -- total de seguidores do perfil na leitura
+        criado   timestamptz NOT NULL DEFAULT now()
+      );
+
       -- tentativas de login (IP guardado só como hash, para limitar tentativas)
       CREATE TABLE IF NOT EXISTS tentativas_login (
         ip_hash text NOT NULL,

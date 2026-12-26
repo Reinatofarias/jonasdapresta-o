@@ -35,7 +35,8 @@ Azul elétrico #0909F8 · Azul profundo #001DB0 · Ciano #00BBFF · Amarelo #FFF
 ## Painel administrativo
 - Endereço: `/painel-administrativo` (senha em `PAINEL_SENHA` nas variáveis da Vercel)
 - Relatório mensal: escolha o mês e baixe o PDF (compara com o mês anterior inteiro)
-- Anotações no gráfico, contagem de membros dos grupos, relatório em PDF (4 páginas A4) e planilha CSV
+- Anotações no gráfico, contagem de membros dos grupos, relatório em PDF (4 páginas A4, mais uma de seguidores quando há registros) e planilha CSV
+- Seguidores do Instagram por dia desde 18/12/2026 (início das campanhas): novos no dia vêm do Meta Business Suite (Insights > Público > Tendências) e os dos anúncios da coluna "Seguidores no Instagram" do Gerenciador; lançados no próprio painel
 - Login limitado a 5 tentativas erradas a cada 15 minutos (IP guardado só como hash)
 - Retenção: eventos detalhados com mais de 13 meses são apagados automaticamente
 - Página `/privacidade` explica a medição (LGPD)

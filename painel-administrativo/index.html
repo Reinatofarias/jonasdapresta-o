@@ -148,6 +148,7 @@
   .form-linha input,.form-linha select{border:1px solid #D1D5DB;border-radius:8px;padding:8px 10px;font-size:14px;background:#fff}
   .form-linha input[type=text]{flex:1;min-width:200px}
   .form-linha input[type=number]{width:120px}
+  #form-seg input[type=number]{width:150px}
   .form-linha .btn{padding:8px 14px}
   .form-msg{font-size:13px;color:var(--texto-3);width:100%}
   .notas{list-style:none;margin-top:12px;display:grid;gap:6px}
@@ -312,6 +313,25 @@
     </section>
 
     <section class="secao">
+      <h2>Seguidores no Instagram</h2>
+      <div class="kpis" id="seg-kpis" style="grid-template-columns:repeat(auto-fit,minmax(200px,1fr))"></div>
+      <div class="cartao" style="margin-top:12px">
+        <h3>Novos seguidores por dia</h3>
+        <p class="desc" id="seg-desc"></p>
+        <div class="corpo graf" id="seg-graf"><canvas id="g-seguidores" aria-label="Gráfico de novos seguidores por dia"></canvas></div>
+        <div id="seg-hist"></div>
+        <form class="form-linha" id="form-seg">
+          <input type="date" id="s-dia" min="2026-12-18" required aria-label="Data">
+          <input type="number" id="s-novos" min="0" placeholder="Novos no dia" required aria-label="Novos seguidores no dia">
+          <input type="number" id="s-anuncios" min="0" placeholder="Dos anúncios" required aria-label="Seguidores vindos dos anúncios">
+          <input type="number" id="s-total" min="0" placeholder="Total do perfil" aria-label="Total de seguidores do perfil (opcional)">
+          <button class="btn sec" type="submit">Salvar dia</button>
+          <span class="form-msg" id="s-msg"></span>
+        </form>
+      </div>
+    </section>
+
+    <section class="secao">
       <h2>Grupos de WhatsApp</h2>
       <div class="grade" id="grupos"></div>
       <div class="cartao" style="margin-top:12px">
@@ -401,7 +421,7 @@
   var pct = function (a, b) { return b ? Math.round((a / b) * 1000) / 10 : 0; };
   var pctTxt = function (a, b) { return pct(a, b).toLocaleString('pt-BR') + '%'; };
   var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
-  var graficos = {}, ultimo = null, frasesAtuais = [], notas = [], gruposReg = [];
+  var graficos = {}, ultimo = null, frasesAtuais = [], notas = [], gruposReg = [], segReg = [], segInicio = '2026-12-18';
 
   // ---------- login ----------
   $('#form-login').addEventListener('submit', function (e) {
@@ -483,7 +503,9 @@
       .then(function (r) { return r.json(); }).then(function (j) { notas = j.anotacoes || []; }).catch(function () { notas = []; });
     var g = fetch('/api/painel/grupos', { credentials: 'same-origin' })
       .then(function (r) { return r.json(); }).then(function (j) { gruposReg = j.registros || []; }).catch(function () { gruposReg = []; });
-    return Promise.all([a, g]);
+    var s = fetch('/api/painel/seguidores', { credentials: 'same-origin' })
+      .then(function (r) { return r.json(); }).then(function (j) { segReg = j.registros || []; if (j.inicio) segInicio = j.inicio; }).catch(function () { segReg = []; });
+    return Promise.all([a, g, s]);
   }
   function enviarJSON(url, metodo, corpo) {
     return fetch(url, { method: metodo, credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: corpo ? JSON.stringify(corpo) : undefined })
@@ -507,6 +529,17 @@
   $('#grupos').addEventListener('click', function (e) {
     var b = e.target.closest('[data-del-grupo]'); if (!b) return;
     enviarJSON('/api/painel/grupos?id=' + b.dataset.delGrupo, 'DELETE').then(carregar).catch(function (er) { aviso(er.message); });
+  });
+  $('#s-dia').value = isoDia(addD(new Date(), -1));
+  $('#form-seg').addEventListener('submit', function (e) {
+    e.preventDefault(); $('#s-msg').textContent = '';
+    enviarJSON('/api/painel/seguidores', 'POST', { registros: [{ dia: $('#s-dia').value, novos: $('#s-novos').value, anuncios: $('#s-anuncios').value, total: $('#s-total').value }] })
+      .then(function () { ['#s-novos', '#s-anuncios', '#s-total'].forEach(function (s) { $(s).value = ''; }); $('#s-msg').textContent = 'Salvo.'; carregar(); })
+      .catch(function (er) { $('#s-msg').textContent = er.message; });
+  });
+  $('#seg-hist').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-del-seg]'); if (!b) return;
+    enviarJSON('/api/painel/seguidores?dia=' + b.dataset.delSeg, 'DELETE').then(carregar).catch(function (er) { aviso(er.message); });
   });
   function aviso(t) { var a = $('#aviso'); a.textContent = t; a.classList.toggle('oculto', !t); }
 
@@ -640,6 +673,52 @@
     return html + '</div>';
   }
 
+  // ---------- seguidores do Instagram ----------
+  var COR_ANUNCIO = '#1F3BF0', COR_OUTROS = '#f47230';
+  function diaBr(k) { return k.split('-').reverse().join('/'); }
+  function resumoSeguidores() {
+    var iniK = isoDia(periodo.ini), fimK = isoDia(addD(periodo.fim, -1));
+    var regs = segReg.filter(function (r) { return r.dia >= iniK && r.dia <= fimK; });
+    var soma = function (c) { return regs.reduce(function (s, r) { return s + (+r[c]); }, 0); };
+    var comTotal = segReg.filter(function (r) { return r.total != null && r.dia <= fimK; });
+    return { regs: regs, novos: soma('novos'), anuncios: soma('anuncios'), total: comTotal.length ? comTotal[comTotal.length - 1] : null };
+  }
+  function textoSeguidores(s) {
+    if (!s.regs.length) return 'Contagem desde ' + diaBr(segInicio) + ', início das campanhas. Sem registros neste período.';
+    return 'De ' + diaBr(s.regs[0].dia) + ' a ' + diaBr(s.regs[s.regs.length - 1].dia) + '. A contagem começa em ' + diaBr(segInicio) + ', início das campanhas. Fonte: Meta Business.';
+  }
+  function desenharSeguidores() {
+    var s = resumoSeguidores(), n = s.regs.length;
+    var cartao = function (rot, val, sub) { return '<div class="kpi"><div class="rot">' + rot + '</div><div class="val num">' + val + '</div><div class="sub">' + sub + '</div></div>'; };
+    $('#seg-kpis').innerHTML =
+      cartao('Novos seguidores', n ? '+' + fmt(s.novos) : '—', n ? 'média de ' + (Math.round(s.novos / n * 10) / 10).toLocaleString('pt-BR') + ' por dia' : 'sem registros no período') +
+      cartao('Vieram dos anúncios', n ? fmt(s.anuncios) : '—', n ? pctTxt(s.anuncios, s.novos) + ' dos novos seguidores' : 'sem registros no período') +
+      cartao('Total do perfil', s.total ? fmt(s.total.total) : '—', '@jonasdaprestacao');
+    $('#seg-desc').textContent = textoSeguidores(s);
+    $('#seg-graf').classList.toggle('oculto', !n);
+    if (n) grafico('g-seguidores', 'bar', {
+      labels: s.regs.map(function (r) { return rotulo(r.dia, 'dia'); }),
+      datasets: [
+        { label: 'Vieram dos anúncios', data: s.regs.map(function (r) { return r.anuncios; }), backgroundColor: COR_ANUNCIO, borderRadius: 3, maxBarThickness: 56 },
+        { label: 'Outros caminhos', data: s.regs.map(function (r) { return Math.max(0, r.novos - r.anuncios); }), backgroundColor: COR_OUTROS, borderRadius: 3, maxBarThickness: 56 }
+      ]
+    }, { scales: { x: { stacked: true, grid: { display: false } }, y: { stacked: true, beginAtZero: true, ticks: { precision: 0 }, grid: { color: '#EEF0F4' } } } });
+    $('#seg-hist').innerHTML = !n ? '' : '<details class="hist-box"><summary>Ver dias registrados (' + n + ')</summary><table class="hist"><tr><td>Dia</td><td class="n">Novos</td><td class="n">Dos anúncios</td><td></td></tr>' +
+      s.regs.slice().reverse().map(function (r) { return '<tr><td>' + diaBr(r.dia) + '</td><td class="n">' + fmt(r.novos) + '</td><td class="n">' + fmt(r.anuncios) + '</td><td class="n"><button class="x" type="button" data-del-seg="' + r.dia + '">apagar</button></td></tr>'; }).join('') + '</table></details>';
+  }
+  function relatorioSeguidores() {
+    var s = resumoSeguidores(); if (!s.regs.length) return '';
+    var k = function (rot, val) { return '<div class="r-kpi"><div class="rot">' + rot + '</div><div class="val">' + val + '</div></div>'; };
+    return '<div class="r-bloco"><h3>Quem começou a seguir @jonasdaprestacao</h3><p class="desc">' + textoSeguidores(s) + '</p><div class="r-kpis" style="margin-top:0">' +
+      k('Novos seguidores', '+' + fmt(s.novos)) + k('Vieram dos anúncios', fmt(s.anuncios)) + k('Parte dos anúncios', pctTxt(s.anuncios, s.novos)) + k('Total do perfil', s.total ? fmt(s.total.total) : '—') + '</div>' +
+      '</div><div class="r-bloco"><h3>Novos seguidores por dia</h3><div class="r-leg"><span><i style="background:' + COR_OUTROS + '"></i>Todos os novos seguidores</span><span><i style="background:' + COR_ANUNCIO + '"></i>Vieram dos anúncios</span></div>' +
+      svgLinha(s.regs.map(function (r) { return rotulo(r.dia, 'dia'); }), [
+        { cor: COR_OUTROS, data: s.regs.map(function (r) { return +r.novos; }) },
+        { cor: COR_ANUNCIO, area: true, data: s.regs.map(function (r) { return +r.anuncios; }) }
+      ], 714, 280) + '</div>' +
+      (s.regs.length <= 14 ? '<div class="r-bloco">' + lista(s.regs.map(function (r) { return { nome: diaBr(r.dia), valor: r.novos, cols: [fmt(r.novos), fmt(r.anuncios)] }; }), ['Dia', 'Novos seguidores', 'Vieram dos anúncios']) + '</div>' : '');
+  }
+
   // ---------- frases de resumo ----------
   function gerarFrases(d) {
     var r = d.resumo || {}, a = d.anterior || {}, f = [];
@@ -660,6 +739,8 @@
     if (C.length) f.push('A cidade com mais acessos foi <b>' + esc(C[0].cidade) + '</b>' + (C[1] ? ', seguida de ' + esc(C[1].cidade) : '') + '.');
     var H = d.horas || [];
     if (H.length) { var top = H.slice().sort(function (x, y) { return y.n - x.n; })[0]; f.push('O pico de acessos foi às <b>' + DIAS_LONGO[top.dia] + 's, por volta das ' + top.hora + 'h</b>.'); }
+    var sg = resumoSeguidores();
+    if (sg.regs.length) f.push('O Instagram ganhou <b>' + fmt(sg.novos) + ' novos seguidores</b> de ' + diaBr(sg.regs[0].dia).slice(0, 5) + ' a ' + diaBr(sg.regs[sg.regs.length - 1].dia).slice(0, 5) + ', <b>' + fmt(sg.anuncios) + '</b> deles pelos anúncios.');
     GRUPOS.forEach(function (g) { var rg = resumoGrupo(g[0], d); if (rg.cresc != null && rg.cresc !== 0) f.push('O ' + g[1] + ' ' + (rg.cresc > 0 ? 'ganhou <b>' + fmt(rg.cresc) + ' membros</b>' : 'perdeu ' + fmt(-rg.cresc) + ' membros') + ' no período e hoje tem ' + fmt(rg.atual.membros) + '.'); });
     var D = d.dispositivos || [], totD = D.reduce(function (s, x) { return s + (+x.visitantes); }, 0);
     var cel = D.filter(function (x) { return x.nome === 'Celular'; })[0];
@@ -699,6 +780,8 @@
     }, null, { notas: { marcas: marcasNotas(chaves, unidade) } });
     $('#notas').innerHTML = listaNotas(true);
     $('#grupos').innerHTML = GRUPOS.map(function (g) { return cartaoGrupo(g[0], g[1], d, true); }).join('');
+
+    desenharSeguidores();
 
     $('#cards-links').innerHTML = cartoesLinks(d, chaves, unidade);
     var L = d.links || [], totL = L.reduce(function (s, l) { return s + (+l.cliques); }, 0);
@@ -847,8 +930,9 @@
     var C = (d.cidades || []).slice(0, 10), totC = (d.cidades || []).reduce(function (s, c) { return s + (+c.visitantes); }, 0);
     var simples = function (arr) { var t = arr.reduce(function (s, x) { return s + (+x.visitantes); }, 0); return lista(arr.map(function (x) { return { nome: x.nome, valor: +x.visitantes, cols: [pctTxt(+x.visitantes, t)] }; }), ['', '%']); };
     var hoje = new Date().toLocaleDateString('pt-BR');
+    var seguidores = relatorioSeguidores(), extra = seguidores ? 1 : 0; // a página de seguidores só entra quando há registros
     var cab = function (titulo, n) {
-      return '<div class="r-cab"><div><span class="r-sec">' + titulo + '</span></div><span class="r-pag">' + n + '/4</span></div>';
+      return '<div class="r-cab"><div><span class="r-sec">' + titulo + '</span></div><span class="r-pag">' + n + '/' + (4 + extra) + '</span></div>';
     };
     var pe = '<div class="r-pe">Relatório de desempenho · Links úteis do Vereador Jonas da Prestação · ' + textoPeriodo() + '</div>';
     var k = function (rotulo, valor, va) { return '<div class="r-kpi"><div class="rot">' + rotulo + '</div><div class="val">' + valor + '</div><span class="pill ' + va.cls + '">' + va.txt + '</span></div>'; };
@@ -883,20 +967,22 @@
         lista(O.map(function (o) { return { nome: o.origem, valor: +o.visitantes, cols: [fmt(o.visitantes), pctTxt(+o.visitantes, totO), fmt(o.cliques)] }; }), ['Canal', 'Pessoas', '%', 'Cliques']) + '</div>' +
       pe + '</div>';
 
-    var p3 = '<div class="r-pagina">' + cab('Público', 3) +
+    var pSeg = seguidores ? '<div class="r-pagina">' + cab('Seguidores no Instagram', 3) + seguidores + pe + '</div>' : '';
+
+    var p3 = '<div class="r-pagina">' + cab('Público', 3 + extra) +
       '<div class="r-bloco"><h3>Cidades com mais acessos</h3><p class="desc">Localização aproximada pela rede de internet, sem identificar pessoas.</p>' +
         lista(C.map(function (c) { return { nome: c.cidade, sec: c.estado ? '· ' + c.estado : '', valor: +c.visitantes, cols: [fmt(c.visitantes), pctTxt(+c.visitantes, totC)] }; }), ['Cidade', 'Pessoas', '%']) + '</div>' +
       '<div class="r-tres"><div class="r-bloco"><h3>Aparelho</h3>' + simples(d.dispositivos || []) + '</div><div class="r-bloco"><h3>Sistema</h3>' + simples(d.sistemas || []) + '</div><div class="r-bloco"><h3>Navegador ou app</h3>' + simples((d.navegadores || []).slice(0, 5)) + '</div></div>' +
       pe + '</div>';
 
-    var p4 = '<div class="r-pagina">' + cab('Comportamento', 4) +
+    var p4 = '<div class="r-pagina">' + cab('Comportamento', 4 + extra) +
       '<div class="r-bloco"><h3>Dias e horários de maior acesso</h3><p class="desc">Quanto mais forte o azul, mais pessoas abriram a página naquele dia e hora.</p>' + mapaCalor(d.horas || []) + '</div>' +
       '<div class="r-bloco"><h3>Até onde rolaram a página</h3>' + funil(d.rolagem) + '</div>' +
       ((d.campanhas || []).length ? '<div class="r-bloco"><h3>Campanhas (links com UTM)</h3>' + lista(d.campanhas.map(function (c) { return { nome: c.campanha, sec: c.fonte ? '· ' + c.fonte : '', valor: +c.visitantes, cols: [fmt(c.visitantes), fmt(c.cliques)] }; }), ['Campanha', 'Pessoas', 'Cliques']) + '</div>' : '') +
       '<div class="r-bloco r-metodo"><h3>Como os dados são medidos</h3><p>' + esc(notaMetodo(d)) + ' "Pessoas" conta cada navegador uma vez no período; "visitas" conta cada vez que a página foi aberta (uma nova visita começa após 30 minutos sem atividade). A taxa de clique é o percentual de visitas em que houve pelo menos um clique.</p></div>' +
       pe + '</div>';
 
-    return '<div id="r-doc">' + p1 + p2 + p3 + p4 + '</div>';
+    return '<div id="r-doc">' + p1 + p2 + pSeg + p3 + p4 + '</div>';
   }
 
   var CSS_RELATORIO = '' +
@@ -1054,6 +1140,8 @@
     linha([]); linha(['Link', 'Cliques', 'Pessoas']); (d.links || []).forEach(function (l) { linha([nome(l.alvo), l.cliques, l.pessoas]); });
     linha([]); linha(['Canal', 'Pessoas', 'Cliques']); (d.origens || []).forEach(function (o) { linha([o.origem, o.visitantes, o.cliques]); });
     linha([]); linha(['Cidade', 'Estado', 'Pessoas']); (d.cidades || []).forEach(function (c) { linha([c.cidade, c.estado, c.visitantes]); });
+    var sg = resumoSeguidores();
+    if (sg.regs.length) { linha([]); linha(['Seguidores no Instagram (dia)', 'Novos', 'Vieram dos anúncios']); sg.regs.forEach(function (s) { linha([s.dia, s.novos, s.anuncios]); }); }
     linha([]); linha(['Período', 'Pessoas', 'Visualizações', 'Cliques']); (d.serie || []).forEach(function (s) { linha([chave(s.p, $('#agrupar').value), s.visitantes, s.visualizacoes, s.cliques]); });
     var blob = new Blob(['﻿' + L.join('\n')], { type: 'text/csv;charset=utf-8' });
     var el = document.createElement('a'); el.href = URL.createObjectURL(blob);
