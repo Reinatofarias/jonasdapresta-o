@@ -35,8 +35,9 @@ Azul elétrico #0909F8 · Azul profundo #001DB0 · Ciano #00BBFF · Amarelo #FFF
 ## Painel administrativo
 - Endereço: `/painel-administrativo` (senha em `PAINEL_SENHA` nas variáveis da Vercel)
 - Relatório mensal: escolha o mês e baixe o PDF (compara com o mês anterior inteiro)
-- Anotações no gráfico, contagem de membros dos grupos, relatório em PDF (4 páginas A4, mais uma de seguidores quando há registros) e planilha CSV
+- Anotações no gráfico, contagem de membros dos grupos, relatório em PDF (4 páginas A4, mais uma de campanhas e uma de seguidores quando há registros) e planilha CSV
 - Seguidores do Instagram por dia desde 18/12/2026 (início das campanhas): atualizados sozinhos às 9h, 15h e 21h (Vercel Schedules) ou pelo botão "Atualizar agora". Os números vêm da Meta pelo Origo OS (`/api/metricas/seguidores`), que reconhece este projeto pelo token OIDC da Vercel; nenhuma chave da Meta fica neste site
+- Campanhas da Meta desde 18/12/2026: visitas ao site e ao perfil, custo, seguidores e investimento por campanha, por bairro e por dia (`/api/metricas/campanhas` no Origo OS, mesmo agendamento). Cada bairro é um conjunto de anúncios chamado `Praias | <bairro> | ...`; se o nome mudar de formato, o bairro deixa de aparecer separado
 - Login limitado a 5 tentativas erradas a cada 15 minutos (IP guardado só como hash)
 - Retenção: eventos detalhados com mais de 13 meses são apagados automaticamente
 - Página `/privacidade` explica a medição (LGPD)

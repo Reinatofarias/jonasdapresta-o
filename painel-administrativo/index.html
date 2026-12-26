@@ -120,6 +120,8 @@
 
   /* listas com barras */
   .lista{width:100%;border-collapse:collapse}
+  .tabela-larga{overflow-x:auto}
+  .tabela-larga .lista{min-width:620px}
   .lista th{font-size:12px;font-weight:700;color:var(--texto-3);text-align:left;padding:0 0 8px;border-bottom:1px solid var(--linha)}
   .lista td{padding:11px 0;border-bottom:1px solid var(--linha-2);vertical-align:middle;font-size:14.5px}
   .lista tr:last-child td{border-bottom:0}
@@ -307,6 +309,30 @@
           <h3>Cliques por link ao longo do tempo</h3>
           <p class="desc">Como cada link se comportou em cada período.</p>
           <div class="corpo graf"><canvas id="g-links-serie" aria-label="Cliques por link ao longo do tempo"></canvas></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="secao" id="sec-camp">
+      <h2>Campanhas de anúncios</h2>
+      <div class="kpis" id="camp-kpis" style="grid-template-columns:repeat(auto-fit,minmax(200px,1fr))"></div>
+      <div class="cartao" style="margin-top:12px">
+        <h3>Resultado de cada campanha</h3>
+        <p class="desc" id="camp-desc"></p>
+        <div class="corpo tabela-larga" id="t-camp"></div>
+      </div>
+      <div class="cartao" style="margin-top:12px">
+        <h3>Resultado por bairro</h3>
+        <p class="desc" id="bairro-desc"></p>
+        <div class="corpo tabela-larga" id="t-bairros"></div>
+        <p class="desc" id="bairro-antes" style="margin-top:12px"></p>
+      </div>
+      <div class="cartao" style="margin-top:12px">
+        <h3>Visitas trazidas pelos anúncios, por dia</h3>
+        <div class="corpo graf" id="camp-graf"><canvas id="g-camp" aria-label="Gráfico de visitas trazidas pelos anúncios por dia"></canvas></div>
+        <div class="form-linha">
+          <button class="btn sec" id="btn-camp" type="button">Atualizar agora</button>
+          <span class="form-msg" id="c-msg" role="status" style="width:auto;flex:1"></span>
         </div>
       </div>
     </section>
@@ -500,7 +526,9 @@
       .then(function (r) { return r.json(); }).then(function (j) { gruposReg = j.registros || []; }).catch(function () { gruposReg = []; });
     var s = fetch('/api/painel/seguidores', { credentials: 'same-origin' })
       .then(function (r) { return r.json(); }).then(function (j) { segReg = j.registros || []; segAtualizado = j.atualizado || null; if (j.inicio) segInicio = j.inicio; }).catch(function () { segReg = []; });
-    return Promise.all([a, g, s]);
+    var c = fetch('/api/painel/campanhas', { credentials: 'same-origin' })
+      .then(function (r) { return r.json(); }).then(function (j) { camp = j.dias ? j : null; }).catch(function () { camp = null; });
+    return Promise.all([a, g, s, c]);
   }
   function enviarJSON(url, metodo, corpo) {
     return fetch(url, { method: metodo, credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: corpo ? JSON.stringify(corpo) : undefined })
@@ -529,6 +557,11 @@
     var b = $('#btn-seg'); b.disabled = true; $('#s-msg').textContent = 'Buscando na Meta…';
     enviarJSON('/api/painel/seguidores', 'POST').then(carregar)
       .catch(function (er) { $('#s-msg').textContent = er.message; }).then(function () { b.disabled = false; });
+  });
+  $('#btn-camp').addEventListener('click', function () {
+    var b = $('#btn-camp'); b.disabled = true; $('#c-msg').textContent = 'Buscando na Meta…';
+    enviarJSON('/api/painel/campanhas', 'POST').then(carregar)
+      .catch(function (er) { $('#c-msg').textContent = er.message; }).then(function () { b.disabled = false; });
   });
   function aviso(t) { var a = $('#aviso'); a.textContent = t; a.classList.toggle('oculto', !t); }
 
@@ -662,6 +695,101 @@
     return html + '</div>';
   }
 
+  // ---------- campanhas de anúncios (Meta) ----------
+  var camp = null, COR_SITE = '#1F3BF0', COR_PERFIL = '#f47230';
+  function reais(n) { return (+n || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' }); }
+  function custo(gasto, n) { return n ? reais(gasto / n) : '—'; }
+  // "Praias | Janga | 18-65+ | ..." → Janga; os conjuntos sem bairro (cidade inteira) devolvem ''
+  function bairroDe(nomeConjunto) { var p = nomeConjunto.split('|').map(function (x) { return x.trim(); }); return p[0] === 'Praias' && p[1] ? p[1] : ''; }
+  function somaCamp(linhas) {
+    var t = { investimento: 0, impressoes: 0, seguidores: 0, site: 0, perfil: 0, gSite: 0, gPerfil: 0, n: linhas.length, ini: '', fim: '' };
+    linhas.forEach(function (l) {
+      t.investimento += l.investimento; t.impressoes += l.impressoes; t.seguidores += l.seguidores;
+      if (l.tipo === 'site') { t.site += l.resultados; t.gSite += l.investimento; } else { t.perfil += l.resultados; t.gPerfil += l.investimento; }
+      if (!t.ini || l.dia < t.ini) t.ini = l.dia;
+      if (l.dia > t.fim) t.fim = l.dia;
+    });
+    return t;
+  }
+  function resumoCampanhas() {
+    if (!camp || !camp.conjuntos.length) return null;
+    var iniK = isoDia(periodo.ini), fimK = isoDia(addD(periodo.fim, -1)), cj = {};
+    camp.conjuntos.forEach(function (c) { cj[c.id] = c; });
+    var todas = camp.dias.filter(function (l) { return cj[l.conjunto]; }).map(function (l) {
+      return { dia: l.dia, investimento: l.investimento, impressoes: l.impressoes, resultados: l.resultados, seguidores: l.seguidores, tipo: cj[l.conjunto].tipo, bairro: bairroDe(cj[l.conjunto].nome) };
+    });
+    var linhas = todas.filter(function (l) { return l.dia >= iniK && l.dia <= fimK; });
+    var nomes = []; camp.conjuntos.forEach(function (c) { var b = bairroDe(c.nome); if (b && nomes.indexOf(b) < 0) nomes.push(b); });
+    var bairros = nomes.map(function (b) { var t = somaCamp(linhas.filter(function (l) { return l.bairro === b; })); t.nome = b; return t; })
+      .sort(function (x, y) { return (y.site + y.perfil) - (x.site + x.perfil) || x.nome.localeCompare(y.nome); });
+    return {
+      total: somaCamp(linhas), bairros: bairros,
+      site: somaCamp(linhas.filter(function (l) { return l.tipo === 'site'; })), perfil: somaCamp(linhas.filter(function (l) { return l.tipo === 'perfil'; })),
+      cidade: somaCamp(linhas.filter(function (l) { return !l.bairro; })), porBairro: somaCamp(todas.filter(function (l) { return l.bairro; })),
+      dias: linhas.map(function (l) { return l.dia; }).filter(function (d, i, a) { return a.indexOf(d) === i; }).sort(), linhas: linhas
+    };
+  }
+  function textoCampanhas(c) {
+    return (c.total.n ? 'De ' + diaBr(c.total.ini) + ' a ' + diaBr(c.total.fim) + '. ' : 'Sem anúncios neste período. ') + 'As campanhas começaram em ' + diaBr(camp.inicio) + '. Fonte: Gerenciador de Anúncios da Meta.';
+  }
+  function textoBairros(c) {
+    var p = c.porBairro;
+    if (!p.n) return 'Os anúncios acabaram de ser divididos por bairro. Os primeiros números aparecem aqui assim que a Meta começar a entregar.';
+    var dias = Math.round((new Date(p.fim) - new Date(p.ini)) / 864e5) + 1;
+    return 'Medido desde ' + diaBr(p.ini) + ', com limites aproximados por CEP.' + (dias < 7 ? ' Ainda são poucos dias: a comparação entre bairros fica confiável com cerca de uma semana.' : '');
+  }
+  function textoCidade(c) {
+    var t = c.cidade; if (!t.n) return '';
+    return 'Anúncios para Paulista inteiro, sem divisão por bairro (' + diaBr(t.ini) + ' a ' + diaBr(t.fim) + '): ' + fmt(t.site) + ' visitas ao site, ' + fmt(t.perfil) + ' visitas ao perfil, ' + fmt(t.seguidores) + ' seguidores e ' + reais(t.investimento) + ' investidos.';
+  }
+  function tabelaCampanhas(c) {
+    return lista([['Levar gente ao site', c.site, c.site.site, COR_SITE], ['Levar gente ao Instagram', c.perfil, c.perfil.perfil, COR_PERFIL]].map(function (x) {
+      return { nome: x[0], cor: x[3], valor: x[2], cols: [fmt(x[2]), custo(x[1].investimento, x[2]), fmt(x[1].seguidores), fmt(x[1].impressoes), reais(x[1].investimento)] };
+    }), ['Campanha', 'Visitas', 'Custo por visita', 'Seguidores', 'Vezes exibido', 'Investido']);
+  }
+  function tabelaBairros(c) {
+    return lista(c.bairros.map(function (b) {
+      return { nome: b.nome, valor: b.site + b.perfil, cols: b.n ? [fmt(b.site), custo(b.gSite, b.site), fmt(b.perfil), custo(b.gPerfil, b.perfil), fmt(b.seguidores), reais(b.investimento)] : ['—', '—', '—', '—', '—', '—'] };
+    }), ['Bairro', 'Visitas ao site', 'Custo', 'Visitas ao perfil', 'Custo', 'Seguidores', 'Investido'], 'Nenhum bairro separado ainda.');
+  }
+  function serieCampanhas(c, tipo) {
+    return c.dias.map(function (d) { return c.linhas.reduce(function (s, l) { return s + (l.dia === d && l.tipo === tipo ? l.resultados : 0); }, 0); });
+  }
+  function desenharCampanhas() {
+    var c = resumoCampanhas(), t = c && c.total;
+    $('#c-msg').textContent = 'Atualização automática todos os dias.' + (camp && camp.atualizado ? ' Última: ' + new Date(camp.atualizado).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' }) + '.' : '');
+    $('#camp-graf').classList.toggle('oculto', !(t && t.n));
+    if (!c) { $('#camp-kpis').innerHTML = ''; $('#camp-desc').textContent = 'Ainda não há resultados gravados.'; $('#t-camp').innerHTML = $('#t-bairros').innerHTML = ''; $('#bairro-desc').textContent = $('#bairro-antes').textContent = ''; return; }
+    var cartao = function (rot, val, sub) { return '<div class="kpi"><div class="rot">' + rot + '</div><div class="val num">' + val + '</div><div class="sub">' + sub + '</div></div>'; };
+    var alc = camp.alcance.total;
+    $('#camp-kpis').innerHTML =
+      cartao('Visitas ao site', fmt(t.site), t.site ? custo(t.gSite, t.site) + ' por visita' : 'sem visitas no período') +
+      cartao('Visitas ao perfil', fmt(t.perfil), t.perfil ? custo(t.gPerfil, t.perfil) + ' por visita' : 'sem visitas no período') +
+      cartao('Pessoas alcançadas', alc ? fmt(alc) : '—', 'total desde ' + diaBr(camp.inicio)) +
+      cartao('Investido', reais(t.investimento), 'nas duas campanhas, no período');
+    $('#camp-desc').textContent = textoCampanhas(c);
+    $('#t-camp').innerHTML = t.n ? tabelaCampanhas(c) : '<div class="vazio">Sem dados no período.</div>';
+    $('#bairro-desc').textContent = textoBairros(c);
+    $('#t-bairros').innerHTML = tabelaBairros(c);
+    $('#bairro-antes').textContent = textoCidade(c);
+    if (t.n) grafico('g-camp', 'bar', {
+      labels: c.dias.map(function (d) { return rotulo(d, 'dia'); }),
+      datasets: [
+        { label: 'Visitas ao site', data: serieCampanhas(c, 'site'), backgroundColor: COR_SITE, borderRadius: 3, maxBarThickness: 40 },
+        { label: 'Visitas ao perfil', data: serieCampanhas(c, 'perfil'), backgroundColor: COR_PERFIL, borderRadius: 3, maxBarThickness: 40 }
+      ]
+    });
+  }
+  function relatorioCampanhas() {
+    var c = resumoCampanhas(); if (!c || !c.total.n) return '';
+    var t = c.total, cidade = textoCidade(c), k = function (rot, val) { return '<div class="r-kpi"><div class="rot">' + rot + '</div><div class="val">' + val + '</div></div>'; };
+    return '<div class="r-bloco"><h3>Resultado de cada campanha</h3><p class="desc">' + textoCampanhas(c) + '</p><div class="r-kpis" style="margin:0 0 14px">' +
+      k('Visitas ao site', fmt(t.site)) + k('Visitas ao perfil', fmt(t.perfil)) + k('Pessoas alcançadas desde ' + diaBr(camp.inicio).slice(0, 5), camp.alcance.total ? fmt(camp.alcance.total) : '—') + k('Investido', reais(t.investimento)) + '</div>' + tabelaCampanhas(c) + '</div>' +
+      '<div class="r-bloco"><h3>Resultado por bairro</h3><p class="desc">' + textoBairros(c) + '</p>' + tabelaBairros(c) + (cidade ? '<p class="desc" style="margin-top:10px">' + cidade + '</p>' : '') + '</div>' +
+      '<div class="r-bloco"><h3>Visitas trazidas pelos anúncios, por dia</h3><div class="r-leg"><span><i style="background:' + COR_SITE + '"></i>Visitas ao site</span><span><i style="background:' + COR_PERFIL + '"></i>Visitas ao perfil</span></div>' +
+      svgLinha(c.dias.map(function (d) { return rotulo(d, 'dia'); }), [{ cor: COR_SITE, data: serieCampanhas(c, 'site') }, { cor: COR_PERFIL, data: serieCampanhas(c, 'perfil') }], 714, 210) + '</div>';
+  }
+
   // ---------- seguidores do Instagram ----------
   var COR_ANUNCIO = '#1F3BF0', COR_OUTROS = '#f47230';
   function diaBr(k) { return k.split('-').reverse().join('/'); }
@@ -729,6 +857,8 @@
     if (C.length) f.push('A cidade com mais acessos foi <b>' + esc(C[0].cidade) + '</b>' + (C[1] ? ', seguida de ' + esc(C[1].cidade) : '') + '.');
     var H = d.horas || [];
     if (H.length) { var top = H.slice().sort(function (x, y) { return y.n - x.n; })[0]; f.push('O pico de acessos foi às <b>' + DIAS_LONGO[top.dia] + 's, por volta das ' + top.hora + 'h</b>.'); }
+    var cp = resumoCampanhas();
+    if (cp && cp.total.n) f.push('Os anúncios trouxeram <b>' + fmt(cp.total.site) + ' visitas ao site</b> e <b>' + fmt(cp.total.perfil) + ' visitas ao perfil</b> do Instagram, com ' + reais(cp.total.investimento) + ' investidos.');
     var sg = resumoSeguidores();
     if (sg.regs.length) f.push('O Instagram ganhou <b>' + fmt(sg.novos) + ' novos seguidores</b> de ' + diaBr(sg.regs[0].dia).slice(0, 5) + ' a ' + diaBr(sg.regs[sg.regs.length - 1].dia).slice(0, 5) + ', <b>' + fmt(sg.anuncios) + '</b> deles pelos anúncios.');
     GRUPOS.forEach(function (g) { var rg = resumoGrupo(g[0], d); if (rg.cresc != null && rg.cresc !== 0) f.push('O ' + g[1] + ' ' + (rg.cresc > 0 ? 'ganhou <b>' + fmt(rg.cresc) + ' membros</b>' : 'perdeu ' + fmt(-rg.cresc) + ' membros') + ' no período e hoje tem ' + fmt(rg.atual.membros) + '.'); });
@@ -771,6 +901,7 @@
     $('#notas').innerHTML = listaNotas(true);
     $('#grupos').innerHTML = GRUPOS.map(function (g) { return cartaoGrupo(g[0], g[1], d, true); }).join('');
 
+    desenharCampanhas();
     desenharSeguidores();
 
     $('#cards-links').innerHTML = cartoesLinks(d, chaves, unidade);
@@ -920,7 +1051,8 @@
     var C = (d.cidades || []).slice(0, 10), totC = (d.cidades || []).reduce(function (s, c) { return s + (+c.visitantes); }, 0);
     var simples = function (arr) { var t = arr.reduce(function (s, x) { return s + (+x.visitantes); }, 0); return lista(arr.map(function (x) { return { nome: x.nome, valor: +x.visitantes, cols: [pctTxt(+x.visitantes, t)] }; }), ['', '%']); };
     var hoje = new Date().toLocaleDateString('pt-BR');
-    var seguidores = relatorioSeguidores(), extra = seguidores ? 1 : 0; // a página de seguidores só entra quando há registros
+    var campanhas = relatorioCampanhas(), seguidores = relatorioSeguidores(); // essas duas páginas só entram quando há registros
+    var nCamp = campanhas ? 1 : 0, extra = nCamp + (seguidores ? 1 : 0);
     var cab = function (titulo, n) {
       return '<div class="r-cab"><div><span class="r-sec">' + titulo + '</span></div><span class="r-pag">' + n + '/' + (4 + extra) + '</span></div>';
     };
@@ -957,7 +1089,8 @@
         lista(O.map(function (o) { return { nome: o.origem, valor: +o.visitantes, cols: [fmt(o.visitantes), pctTxt(+o.visitantes, totO), fmt(o.cliques)] }; }), ['Canal', 'Pessoas', '%', 'Cliques']) + '</div>' +
       pe + '</div>';
 
-    var pSeg = seguidores ? '<div class="r-pagina">' + cab('Seguidores no Instagram', 3) + seguidores + pe + '</div>' : '';
+    var pCamp = campanhas ? '<div class="r-pagina">' + cab('Campanhas de anúncios', 3) + campanhas + pe + '</div>' : '';
+    var pSeg = seguidores ? '<div class="r-pagina">' + cab('Seguidores no Instagram', 3 + nCamp) + seguidores + pe + '</div>' : '';
 
     var p3 = '<div class="r-pagina">' + cab('Público', 3 + extra) +
       '<div class="r-bloco"><h3>Cidades com mais acessos</h3><p class="desc">Localização aproximada pela rede de internet, sem identificar pessoas.</p>' +
@@ -972,7 +1105,7 @@
       '<div class="r-bloco r-metodo"><h3>Como os dados são medidos</h3><p>' + esc(notaMetodo(d)) + ' "Pessoas" conta cada navegador uma vez no período; "visitas" conta cada vez que a página foi aberta (uma nova visita começa após 30 minutos sem atividade). A taxa de clique é o percentual de visitas em que houve pelo menos um clique.</p></div>' +
       pe + '</div>';
 
-    return '<div id="r-doc">' + p1 + p2 + pSeg + p3 + p4 + '</div>';
+    return '<div id="r-doc">' + p1 + p2 + pCamp + pSeg + p3 + p4 + '</div>';
   }
 
   var CSS_RELATORIO = '' +
@@ -1130,6 +1263,12 @@
     linha([]); linha(['Link', 'Cliques', 'Pessoas']); (d.links || []).forEach(function (l) { linha([nome(l.alvo), l.cliques, l.pessoas]); });
     linha([]); linha(['Canal', 'Pessoas', 'Cliques']); (d.origens || []).forEach(function (o) { linha([o.origem, o.visitantes, o.cliques]); });
     linha([]); linha(['Cidade', 'Estado', 'Pessoas']); (d.cidades || []).forEach(function (c) { linha([c.cidade, c.estado, c.visitantes]); });
+    var cp = resumoCampanhas(), dec = function (n) { return (+n).toFixed(2).replace('.', ','); };
+    if (cp && cp.total.n) {
+      linha([]); linha(['Anúncios', 'Visitas ao site', 'Visitas ao perfil', 'Seguidores', 'Vezes exibido', 'Investido (R$)']);
+      [['Campanha do site', cp.site], ['Campanha do Instagram', cp.perfil]].concat(cp.bairros.map(function (b) { return ['Bairro: ' + b.nome, b]; }), cp.cidade.n ? [['Paulista inteiro (sem divisão por bairro)', cp.cidade]] : [])
+        .forEach(function (x) { linha([x[0], x[1].site, x[1].perfil, x[1].seguidores, x[1].impressoes, dec(x[1].investimento)]); });
+    }
     var sg = resumoSeguidores();
     if (sg.regs.length) { linha([]); linha(['Seguidores no Instagram (dia)', 'Novos', 'Vieram dos anúncios']); sg.regs.forEach(function (s) { linha([s.dia, s.novos, s.anuncios]); }); }
     linha([]); linha(['Período', 'Pessoas', 'Visualizações', 'Cliques']); (d.serie || []).forEach(function (s) { linha([chave(s.p, $('#agrupar').value), s.visitantes, s.visualizacoes, s.cliques]); });

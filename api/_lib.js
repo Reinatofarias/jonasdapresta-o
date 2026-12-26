@@ -84,6 +84,31 @@ export async function db() {
         criado   timestamptz NOT NULL DEFAULT now()
       );
 
+      -- campanhas da Meta: um registro por conjunto de anúncios (cada bairro é um conjunto)
+      CREATE TABLE IF NOT EXISTS anuncios_conjuntos (
+        id            text PRIMARY KEY,
+        nome          text NOT NULL,
+        campanha      text NOT NULL,
+        campanha_nome text NOT NULL,
+        tipo          text NOT NULL,         -- site | perfil
+        ativo         boolean NOT NULL
+      );
+      CREATE TABLE IF NOT EXISTS anuncios_dia (
+        dia          date NOT NULL,
+        conjunto     text NOT NULL,
+        investimento numeric(12,2) NOT NULL,
+        impressoes   integer NOT NULL,
+        resultados   integer NOT NULL,       -- visitas ao site ou ao perfil, conforme o tipo
+        seguidores   integer NOT NULL,
+        PRIMARY KEY (dia, conjunto)
+      );
+      -- pessoas alcançadas desde o início (não dá para somar por dia); chave = total, campanha ou conjunto
+      CREATE TABLE IF NOT EXISTS anuncios_alcance (
+        chave   text PRIMARY KEY,
+        pessoas integer NOT NULL,
+        criado  timestamptz NOT NULL DEFAULT now()
+      );
+
       -- tentativas de login (IP guardado só como hash, para limitar tentativas)
       CREATE TABLE IF NOT EXISTS tentativas_login (
         ip_hash text NOT NULL,

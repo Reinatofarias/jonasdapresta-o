@@ -1,6 +1,7 @@
 // Seguidores do Instagram por dia: GET lê · POST busca agora na Meta (o agendamento em api/atualizar-seguidores.js faz isso todo dia)
 import { db, temBanco, logado, json } from '../_lib.js';
-import { INICIO, atualizarSeguidores } from '../_seguidores.js';
+import { INICIO } from '../_origo.js';
+import { atualizarSeguidores } from '../_seguidores.js';
 
 export default async function handler(req, res) {
   if (!logado(req)) return json(res, 401, { erro: 'login' });
