@@ -720,7 +720,7 @@
     });
     var linhas = todas.filter(function (l) { return l.dia >= iniK && l.dia <= fimK; });
     var nomes = []; camp.conjuntos.forEach(function (c) { var b = bairroDe(c.nome); if (b && nomes.indexOf(b) < 0) nomes.push(b); });
-    var bairros = nomes.map(function (b) { var t = somaCamp(linhas.filter(function (l) { return l.bairro === b; })); t.nome = b; return t; })
+    var bairros = nomes.map(function (b) { var t = somaCamp(linhas.filter(function (l) { return l.bairro === b; })); t.nome = b; t.desde = somaCamp(todas.filter(function (l) { return l.bairro === b; })).ini; return t; })
       .sort(function (x, y) { return (y.site + y.perfil) - (x.site + x.perfil) || x.nome.localeCompare(y.nome); });
     return {
       total: somaCamp(linhas), bairros: bairros,
@@ -735,8 +735,11 @@
   function textoBairros(c) {
     var p = c.porBairro;
     if (!p.n) return 'Os anúncios acabaram de ser divididos por bairro. Os primeiros números aparecem aqui assim que a Meta começar a entregar.';
-    var dias = Math.round((new Date(p.fim) - new Date(p.ini)) / 864e5) + 1;
-    return 'Medido desde ' + diaBr(p.ini) + ', com limites aproximados por CEP.' + (dias < 7 ? ' Ainda são poucos dias: a comparação entre bairros fica confiável com cerca de uma semana.' : '');
+    var sem = c.bairros.filter(function (b) { return !b.desde; }).map(function (b) { return b.nome; });
+    var novas = c.bairros.filter(function (b) { return b.desde && (new Date(p.fim) - new Date(b.desde)) / 864e5 < 6; }).length;
+    return 'Medido desde ' + diaBr(p.ini) + ', com limites aproximados por CEP.' +
+      (sem.length ? ' Ainda sem entrega da Meta: ' + sem.join(', ') + '.' : '') +
+      (novas || sem.length ? ' Para comparar com segurança, espere cada bairro completar cerca de uma semana.' : '');
   }
   function textoCidade(c) {
     var t = c.cidade; if (!t.n) return '';
@@ -749,7 +752,7 @@
   }
   function tabelaBairros(c) {
     return lista(c.bairros.map(function (b) {
-      return { nome: b.nome, valor: b.site + b.perfil, cols: b.n ? [fmt(b.site), custo(b.gSite, b.site), fmt(b.perfil), custo(b.gPerfil, b.perfil), fmt(b.seguidores), reais(b.investimento)] : ['—', '—', '—', '—', '—', '—'] };
+      return { nome: b.nome, sec: b.desde > c.porBairro.ini ? '· desde ' + diaBr(b.desde).slice(0, 5) : '', valor: b.site + b.perfil, cols: b.n ? [fmt(b.site), custo(b.gSite, b.site), fmt(b.perfil), custo(b.gPerfil, b.perfil), fmt(b.seguidores), reais(b.investimento)] : ['—', '—', '—', '—', '—', '—'] };
     }), ['Bairro', 'Visitas ao site', 'Custo', 'Visitas ao perfil', 'Custo', 'Seguidores', 'Investido'], 'Nenhum bairro separado ainda.');
   }
   function serieCampanhas(c, tipo) {
@@ -766,7 +769,7 @@
       cartao('Visitas ao site', fmt(t.site), t.site ? custo(t.gSite, t.site) + ' por visita' : 'sem visitas no período') +
       cartao('Visitas ao perfil', fmt(t.perfil), t.perfil ? custo(t.gPerfil, t.perfil) + ' por visita' : 'sem visitas no período') +
       cartao('Pessoas alcançadas', alc ? fmt(alc) : '—', 'total desde ' + diaBr(camp.inicio)) +
-      cartao('Investido', reais(t.investimento), 'nas duas campanhas, no período');
+      cartao('Investido', reais(t.investimento), 'em todas as campanhas, no período');
     $('#camp-desc').textContent = textoCampanhas(c);
     $('#t-camp').innerHTML = t.n ? tabelaCampanhas(c) : '<div class="vazio">Sem dados no período.</div>';
     $('#bairro-desc').textContent = textoBairros(c);
@@ -785,9 +788,9 @@
     var t = c.total, cidade = textoCidade(c), k = function (rot, val) { return '<div class="r-kpi"><div class="rot">' + rot + '</div><div class="val">' + val + '</div></div>'; };
     return '<div class="r-bloco"><h3>Resultado de cada campanha</h3><p class="desc">' + textoCampanhas(c) + '</p><div class="r-kpis" style="margin:0 0 14px">' +
       k('Visitas ao site', fmt(t.site)) + k('Visitas ao perfil', fmt(t.perfil)) + k('Pessoas alcançadas desde ' + diaBr(camp.inicio).slice(0, 5), camp.alcance.total ? fmt(camp.alcance.total) : '—') + k('Investido', reais(t.investimento)) + '</div>' + tabelaCampanhas(c) + '</div>' +
-      '<div class="r-bloco"><h3>Resultado por bairro</h3><p class="desc">' + textoBairros(c) + '</p>' + tabelaBairros(c) + (cidade ? '<p class="desc" style="margin-top:10px">' + cidade + '</p>' : '') + '</div>' +
+      '<div class="r-bloco"><h3>Resultado por bairro</h3><p class="desc">' + textoBairros(c) + '</p><div class="r-compacta">' + tabelaBairros(c) + '</div>' + (cidade ? '<p class="desc" style="margin-top:10px">' + cidade + '</p>' : '') + '</div>' +
       '<div class="r-bloco"><h3>Visitas trazidas pelos anúncios, por dia</h3><div class="r-leg"><span><i style="background:' + COR_SITE + '"></i>Visitas ao site</span><span><i style="background:' + COR_PERFIL + '"></i>Visitas ao perfil</span></div>' +
-      svgLinha(c.dias.map(function (d) { return rotulo(d, 'dia'); }), [{ cor: COR_SITE, data: serieCampanhas(c, 'site') }, { cor: COR_PERFIL, data: serieCampanhas(c, 'perfil') }], 714, 210) + '</div>';
+      svgLinha(c.dias.map(function (d) { return rotulo(d, 'dia'); }), [{ cor: COR_SITE, data: serieCampanhas(c, 'site') }, { cor: COR_PERFIL, data: serieCampanhas(c, 'perfil') }], 714, 190) + '</div>';
   }
 
   // ---------- seguidores do Instagram ----------
@@ -1142,6 +1145,7 @@
     '#r-doc .lista .n{text-align:right;padding-left:12px;white-space:nowrap}' +
     '#r-doc .lista .nome{font-weight:600}#r-doc .lista .sec{color:#6B7280}' +
     '#r-doc .bar{height:5px;border-radius:3px;background:#F1F3F7;margin-top:4px;overflow:hidden}#r-doc .bar i{display:block;height:100%;background:#0909F8;border-radius:3px}' +
+    '#r-doc .r-compacta .bar{display:none}#r-doc .r-compacta .lista td{padding:5px 0}#r-doc .r-compacta .lista .n{padding-left:12px}' + // cabem mais bairros na página
     '#r-doc .dot{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:6px}' +
     '#r-doc .vazio{color:#6B7280;padding:14px 0;text-align:center}' +
     '#r-doc .r-tres{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}' +
